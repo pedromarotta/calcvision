@@ -1,0 +1,8 @@
+.venv/
+.logs/
+__pycache__/
+.pytest_cache/
+firmware/**/secrets.h
+firmware/**/build/
+*.pyc
+.DS_Store
