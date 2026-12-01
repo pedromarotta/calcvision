@@ -1,0 +1,109 @@
+"AI TUTOR - CALCVISION STUDY HELPER
+ClrHome
+FnOff
+PlotsOff
+AxesOff
+ClrDraw
+22->W
+8->H
+6->D
+"?"->Str1
+Disp "AI TUTOR","SNAP A PRACTICE","PROBLEM TO LEARN","NOT FOR EXAMS","ENTER=TAKE PHOTO","0=LAST ANSWER","CLEAR=QUIT"
+0->K
+Repeat K=105 or K=102 or K=45
+getKey->K
+End
+If K=45
+Goto Q
+If K=105
+Send({1,W,H})
+1->P
+2->C
+Repeat 0
+0->T
+Repeat N=0 or length(Str1)=N or T>=3
+T+1->T
+Send({C,P})
+Get(L1)
+L1(4)->N
+If N
+Get(Str1)
+End
+If N and length(Str1)!=N
+Then
+ClrHome
+Disp "LINK ERROR","CHECK THE CABLE"
+Goto Q
+End
+L1(1)->Y
+ClrDraw
+Text(0,0,"AI TUTOR")
+If Y=10
+Then
+Text(18,0,sub("PHOTO    UPLOAD   THINKING FORMAT   ",9L1(2)-8,9),"...")
+Text(30,0,L1(3)," S")
+Text(54,0,"CLEAR = CANCEL")
+If getKey=45
+Goto Q
+End
+If Y=12 or Y=14
+Then
+If Y=14
+Text(12,0,"NO ANSWER YET")
+If Y=12
+Text(12,0,Str1)
+Text(54,0,"PRESS ANY KEY")
+Repeat getKey
+End
+Goto Q
+End
+If Y=13
+Then
+If L1(2)
+Then
+String>Equ(Str1,{Y1})
+FnOn 1
+AxesOn
+ZStandard
+Repeat getKey
+End
+FnOff
+AxesOff
+Else
+Text(30,0,"NO GRAPH FOR THIS ONE")
+Repeat getKey
+End
+End
+2->C
+End
+If Y=11
+Then
+Text(0,70,L1(2),"/",L1(3))
+For(I,1,N/W)
+Text(DI,0,sub(Str1,W(I-1)+1,W))
+End
+If L1(3)>1
+Text(57,0,"<> PAGE  GRAPH  CLEAR")
+If L1(3)=1
+Text(57,0,"GRAPH  CLEAR = QUIT")
+0->K
+Repeat max(K={24,25,26,34,15,45})
+getKey->K
+End
+If K=45
+Goto Q
+2->C
+If K=15
+4->C
+If K=26 or K=34
+min(P+1,L1(3))->P
+If K=24 or K=25
+max(P-1,1)->P
+End
+End
+Lbl Q
+AxesOn
+FnOn
+ClrDraw
+ClrHome
+Disp "AI TUTOR CLOSED"

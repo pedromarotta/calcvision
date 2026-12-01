@@ -64,15 +64,16 @@ def main(argv=None) -> int:
 
     if esp.result:
         t = esp.timings
-        link_s = wire.clock
+        link_s = calc.link_s["answer"]
         render_s = calc.chars_rendered * sim.RENDER_S_PER_CHAR[a.model]
         print("\n--- timings ---")
         print(f"provider        {esp.result.provider} ({esp.result.model})")
         print(f"capture         {t.get('capture', 0):6.2f} s  (camera grab, modeled on laptop)")
         print(f"upload+LLM      {t.get('upload+llm', 0):6.2f} s  (measured; JPEG {esp.result.image_bytes//1024} KB)")
         print(f"format          {t.get('format', 0)*1000:6.1f} ms")
-        print(f"link transfer   {link_s:6.2f} s  (simulated, {wire.bytes_moved} bytes @ {a.baud:.0f} B/s, "
-              f"{calc.stats['polls']} busy polls, {calc.stats['retries']} retries)")
+        print(f"link transfer   {link_s:6.2f} s  (simulated @ {a.baud:.0f} B/s: answer pages + plot, "
+              f"{calc.stats['retries']} retries)")
+        print(f"busy polling    {calc.link_s['poll']:6.2f} s  ({calc.stats['polls']} polls, overlaps the LLM wait)")
         print(f"render          {render_s:6.2f} s  (estimate, {calc.chars_rendered} chars on {a.model})")
     return 0
 

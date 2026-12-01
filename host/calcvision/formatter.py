@@ -200,6 +200,8 @@ def normalize_plot(expr: str) -> str | None:
     allowed = {"sin", "cos", "tan", "ln", "log", "sqrt", "abs", "pi", "e"}
     if any(w not in allowed for w in words):
         return None
+    if re.search(r"(?<![a-z])e(?![a-z]|\^\()", e):  # lone e: only e^( is graphable
+        return None
     if e.count("(") != e.count(")"):
         return None
     return e

@@ -147,6 +147,7 @@ class CalcSim:
         self.screen = Screen(g["width"], g["rows"])
         self.chars_rendered = 0
         self.stats = {"retries": 0, "polls": 0}
+        self.link_s = {"poll": 0.0, "answer": 0.0}  # simulated wire time by purpose
 
     def _draw(self, lines):
         self.screen.show(lines)
@@ -155,15 +156,18 @@ class CalcSim:
     def exchange(self, cmd: list[int]) -> tuple[P.Status, bytes]:
         """Send(L1), Get(L1), and Get(Str1) when N>0; retried on any mismatch."""
         last = None
+        t0 = self.link.wire.clock
         for _ in range(self.retries):
             try:
                 self.link.send_list(cmd)
                 st = P.Status.from_list(self.link.get_list())
-                if st.n == 0:
-                    return st, b""
-                s = self.link.get_string()
-                if len(charset.decode(s)) != st.n:
-                    raise ValueError(f"length {len(charset.decode(s))} != {st.n}")
+                s = b""
+                if st.n:
+                    s = self.link.get_string()
+                    if len(charset.decode(s)) != st.n:
+                        raise ValueError(f"length {len(charset.decode(s))} != {st.n}")
+                kind = "poll" if st.type == P.BUSY else "answer"
+                self.link_s[kind] += self.link.wire.clock - t0
                 return st, s
             except (ValueError, LinkError) as e:
                 last = e
@@ -175,8 +179,8 @@ class CalcSim:
         return f"AI TUTOR{right:>{self.W - 8}}"
 
     def menu(self):
-        self._draw([self.header(), "STUDY HELPER: SNAP A", "PRACTICE PROBLEM.", "",
-                    "ENTER  TAKE PHOTO", "0      LAST ANSWER", "CLEAR  QUIT"])
+        self._draw([self.header(), "SNAP A PRACTICE", "PROBLEM TO LEARN", "NOT FOR EXAMS",
+                    "ENTER=TAKE PHOTO", "0=LAST ANSWER", "CLEAR=QUIT"])
 
     def run(self, keys: Iterator[str], timeout_s: float = 600) -> str:
         """Keys: ENTER, 0, RIGHT/DOWN, LEFT/UP, GRAPH, CLEAR."""
@@ -195,9 +199,12 @@ class CalcSim:
     def wait_and_page(self, keys, timeout_s):
         t0 = time.perf_counter()
         st, s = self.exchange([P.PAGE_REQ, 1])
+        shown = None
         while st.type == P.BUSY:
             self.stats["polls"] += 1
-            self._draw([self.header(), "", P.STAGES.get(st.a, "WORKING") + "...", f"{st.b} S"])
+            if (st.a, st.b) != shown:  # the calculator redraws every poll; skip repeats here
+                shown = (st.a, st.b)
+                self._draw([self.header(), "", P.STAGES.get(st.a, "WORKING") + "...", f"{st.b} S"])
             if time.perf_counter() - t0 > timeout_s:
                 self._draw([self.header(), "TIMED OUT"])
                 return
