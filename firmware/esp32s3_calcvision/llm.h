@@ -9,6 +9,7 @@ struct LlmResult {
   uint32_t ms = 0;  // upload + model time
 };
 
-// provider: 0 = Anthropic (claude-opus-5-5), 1 = OpenAI (chat completions).
+// provider: 0 = Anthropic (claude-opus-5-5), 1 = OpenAI (chat completions),
+// 2 = Google Gemini (generateContent, default gemini-3.5-flash).
 LlmResult askVisionLlm(const uint8_t* jpeg, size_t len, int provider, const char* apiKey,
                        const char* model);

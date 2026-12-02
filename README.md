@@ -8,14 +8,14 @@ Built for ShipBA 26 (Buenos Aires, 13 Dec 2026).
 
 ```
  [TI-84 Plus] --2.5mm link--> [ESP32-S3 + OV2640] --Wi-Fi/HTTPS--> [vision LLM]
-   AITUTOR      Send(/Get(       ArTICL CBL2 + camera                Claude / OpenAI
+   AITUTOR      Send(/Get(       ArTICL CBL2 + camera            Gemini / Claude / OpenAI
 ```
 
 ## Repo map
 
 | Path | What |
 |---|---|
-| `host/` | Python harness: `vision.py` (photo or webcam to LLM to calculator pages), `simulator.py` (virtual calculator + virtual ESP32 over a simulated TI link), test images, 205 pytest tests |
+| `host/` | Python harness: `vision.py` (photo or webcam to LLM to calculator pages), `simulator.py` (virtual calculator + virtual ESP32 over a simulated TI link), test images, 226 pytest tests |
 | `firmware/esp32s3_calcvision/` | Arduino sketch for ESP32-S3: camera, Wi-Fi, HTTPS to the LLM, the same formatter in C++, ArTICL CBL2 link |
 | `calculator/` | `AITUTOR.tib` (TI-BASIC source) and `AITUTOR.8xp` (ready to send with TI Connect) |
 | `shared/` | The system prompt and TLS root CAs, shared by the harness and the firmware |
@@ -26,21 +26,23 @@ Built for ShipBA 26 (Buenos Aires, 13 Dec 2026).
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/python host/make_test_images.py            # synthetic IB problems
-.venv/bin/python -m pytest                            # 205 tests
+.venv/bin/python -m pytest                            # 226 tests
 
 # virtual calculator, canned answer
 .venv/bin/python host/simulator.py --image host/test_images/derivative.png --mock
 
-# real model (uses ANTHROPIC_API_KEY / OPENAI_API_KEY from env or Keychain,
-# else falls back to the local `claude -p` CLI)
+# real model: Google Gemini (default, gemini-3.5-flash, about 2 s per answer)
+security add-generic-password -s GEMINI_API_KEY -a "$USER" -w   # paste an AI Studio key
 .venv/bin/python host/simulator.py --image host/test_images/quadratic_photo.jpg
+.venv/bin/python host/vision.py host/test_images/*.png --llm-model gemini-3.5-flash-lite  # faster, lighter
+# without GEMINI_API_KEY, `auto` tries ANTHROPIC_API_KEY, OPENAI_API_KEY, then the local `claude -p` CLI
 .venv/bin/python host/vision.py host/test_images/*.png --json out.json
 .venv/bin/python host/vision.py --webcam 0            # needs: pip install opencv-python
 ```
 
-Simulator keys: Enter = snap / next page, `b` = back, `g` = graph, `0` = last answer, `q` = quit. Use `--keys ENTER,RIGHT,GRAPH,CLEAR` for a scripted run, `--bit-errors 1e-4` to see retries on a noisy link, and `--provider anthropic|openai|claude-cli|mock`.
+Simulator keys: Enter = snap / next page, `b` = back, `g` = graph, `0` = last answer, `q` = quit. Use `--keys ENTER,RIGHT,GRAPH,CLEAR` for a scripted run, `--bit-errors 1e-4` to see retries on a noisy link, `--provider gemini|anthropic|openai|claude-cli|mock`, and `--llm-model` to pick another model.
 
-API keys are read from the environment or from the macOS Keychain (`security add-generic-password -s ANTHROPIC_API_KEY -a "$USER" -w`). They are never printed or committed.
+API keys (`GEMINI_API_KEY`, `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`) are read from the environment first, then from the macOS Keychain. They are never printed or committed, and the Gemini key travels only in the `x-goog-api-key` header, never in a URL.
 
 ## Quickstart (hardware)
 
@@ -52,7 +54,7 @@ API keys are read from the environment or from the macOS Keychain (`security add
    arduino-cli lib install --git-url https://github.com/KermMartian/ArTICL.git
    arduino-cli lib install ArduinoJson
    ```
-3. Copy `firmware/esp32s3_calcvision/secrets.h.example` to `secrets.h` and fill in Wi-Fi and the API key.
+3. Copy `firmware/esp32s3_calcvision/secrets.h.example` to `secrets.h` and fill in Wi-Fi and the API key. The default provider is Gemini (`LLM_PROVIDER 2`, model `gemini-3.5-flash`); 0 = Anthropic, 1 = OpenAI.
 4. Build and flash:
    ```bash
    arduino-cli compile --fqbn "esp32:esp32:XIAO_ESP32S3:PSRAM=opi,PartitionScheme=huge_app" firmware/esp32s3_calcvision
@@ -67,7 +69,7 @@ If you edit `shared/system_prompt.txt`, run `python host/gen_firmware_assets.py`
 
 1. **Hook (15 s).** "Graphing calculators are in every IB student's bag. They're great at arithmetic, and they're terrible at explaining why. We turned one into a tutor."
 2. **Show the hardware (15 s).** A TI-84 Plus with a thumb-sized ESP32-S3 camera board on its link cable. Point out the AITUTOR start screen: "AI TUTOR, NOT FOR EXAMS".
-3. **Live solve (45 s).** Hold a printed IB problem (quadratic or derivative) under the camera and press ENTER. The screen shows TAKING PHOTO..., then THINKING... with a seconds counter. The worked steps appear about 8 s later. Page with the arrow keys and read one step aloud ("product rule: d/dx(uv) = u dv + v du").
+3. **Live solve (45 s).** Hold a printed IB problem (quadratic or derivative) under the camera and press ENTER. The screen shows TAKING PHOTO..., then THINKING... with a seconds counter. The worked steps appear about 4-6 s later. Page with the arrow keys and read one step aloud ("product rule: d/dx(uv) = u dv + v du").
 4. **Graph (15 s).** Press GRAPH. The calculator plots the derivative it just explained, using its own native graphing.
 5. **How it works (20 s).** The calculator runs plain TI-BASIC `Send(`/`Get(`. The board emulates TI's old CBL2 lab sensor, so the calculator needs no hacks or jailbreak. The answer is formatted for a 96x64 screen: ASCII math in TI notation, 22 characters per line, sent as native TI strings.
 6. **Backup.** If Wi-Fi or the calculator fails, run `host/simulator.py` on the laptop with the projector. It is the same protocol over a simulated link, with a real model.
@@ -100,7 +102,7 @@ Price sources: [docs/research.md](docs/research.md), [RobotShop XIAO ESP32S3 Sen
 - **Why the TI-84 Plus and not the CE?** The CE line never had the 2.5 mm I/O port, so it would need USB host and a C program, which requires a jailbreak on current OSes. The TI-84 Plus port with ArTICL CBL2 is proven by TI-32, WIFI-84 and TI-84_ESP32. Details are in docs/research.md.
 - **Why strings?** Native TI strings are what TI-32 and WIFI-84 proved over CBL2. Fixed-width lines let the calculator draw line I with a single `sub(`. Uppercase single-byte tokens avoid the known lowercase trouble.
 - **Same formatter on both sides.** The C++ port is tested to give byte-identical output to the Python version.
-- **Models.** The default is Anthropic `claude-opus-5-5` at effort `low` for speed, with server-side refusal fallback. OpenAI is the alternative (`LLM_PROVIDER 1`; the default `gpt-5-mini` can be overridden).
+- **Models.** The default is Google `gemini-3.5-flash` with minimal thinking: 10/10 correct on the test images at a median of 2.4 s (docs/results.md). `gemini-2.5-flash` is closed to new keys, and `gemini-3.8-flash` was overloaded when tested. Anthropic `claude-opus-5-5` at effort `low` (`LLM_PROVIDER 0`) and OpenAI `gpt-5-mini` (`LLM_PROVIDER 1`) remain available.
 
 ## Open risks
 
@@ -108,7 +110,7 @@ See the end of [docs/results.md](docs/results.md) and [docs/protocol.md](docs/pr
 - The link voltage needs measuring.
 - Real ArTICL throughput on the ESP32-S3 is unmeasured.
 - `Get(Str1)` with long strings is proven only up to TI-32's 100 characters (ours are up to 176).
-- The firmware's direct API call has not run yet: there was no key on the build machine.
+- The firmware's direct Gemini call compiles and matches the harness request (checked by a test), but has not run on a board yet. The Gemini free tier is rate limited (see docs/results.md).
 
 ## Credits
 

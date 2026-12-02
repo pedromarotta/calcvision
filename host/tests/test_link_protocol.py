@@ -138,6 +138,17 @@ def test_error_is_shown():
     assert "ERROR TIMEOUTERROR" in frames[-1].upper()
 
 
+def test_http_error_shows_status_code():
+    from calcvision.vision import GeminiHTTPError
+
+    def rate_limited(jpeg):
+        raise GeminiHTTPError(429, "quota")
+    frames = []
+    esp, calc, _ = sim.build(lambda: b"j", rate_limited, out=frames.append, threaded=False)
+    calc.run(iter(["ENTER", "CLEAR"]))
+    assert "ERROR HTTP 429" in frames[-1].upper()
+
+
 def test_last_answer_key_and_idle():
     frames = []
     esp, calc, _ = sim.build(lambda: b"j", _mock_solver("ANS: 1"), out=frames.append, threaded=False)

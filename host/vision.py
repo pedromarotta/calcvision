@@ -28,7 +28,7 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("images", nargs="*")
     ap.add_argument("--webcam", type=int)
-    ap.add_argument("--provider", default="auto", choices=["auto", "anthropic", "openai", "claude-cli", "mock"])
+    ap.add_argument("--provider", default="auto", choices=["auto", "gemini", "anthropic", "openai", "claude-cli", "mock"])
     ap.add_argument("--mock", action="store_true")
     ap.add_argument("--llm-model")
     ap.add_argument("--width", type=int, default=formatter.DEFAULT_WIDTH)

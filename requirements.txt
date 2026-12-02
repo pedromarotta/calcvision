@@ -3,4 +3,5 @@ pytest
 tivars
 anthropic
 openai
+certifi
 # optional: opencv-python (webcam)

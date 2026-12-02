@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import math
 import re
+import sys
 import threading
 import time
 from dataclasses import dataclass, field
@@ -83,8 +84,12 @@ class EspSim:
             with self._lock:
                 self.job.pages, self.job.plot, self.job.stage = pages, y1, 5
         except Exception as e:  # noqa: BLE001 - shown on the calculator
+            # Same short form as the firmware ("ERROR HTTP 429"); full detail to the laptop log.
+            print(f"[esp32] solve failed: {e}", file=sys.stderr)
+            code = getattr(e, "code", None)
             with self._lock:
-                self.job.error = f"ERROR {type(e).__name__}"[:40]
+                self.job.error = (f"ERROR HTTP {code}" if isinstance(code, int)
+                                  else f"ERROR {type(e).__name__}")[:40]
                 self.job.stage = -1
 
     def reply(self) -> tuple[P.Status, bytes]:

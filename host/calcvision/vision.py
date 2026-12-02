@@ -1,12 +1,14 @@
 """Photo of a problem -> short ASCII solution, via a vision LLM.
 
-Providers: anthropic (default), openai, claude-cli (local `claude -p`), mock.
+Providers: gemini (default when GEMINI_API_KEY exists), anthropic, openai,
+claude-cli (local `claude -p`), mock.
 Keys come from the environment or the macOS Keychain and are never printed.
 """
 from __future__ import annotations
 
 import base64
 import io
+import json
 import os
 import shutil
 import subprocess
@@ -20,6 +22,11 @@ USER_PROMPT = "Solve the problem in this photo for a student. Follow the format 
 
 ANTHROPIC_MODEL = "claude-opus-5-5"
 OPENAI_MODEL = os.environ.get("CALCVISION_OPENAI_MODEL", "gpt-5-mini")
+GEMINI_MODEL = "gemini-3.5-flash"
+GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+GEMINI_MAX_TOKENS = 1024
+GEMINI_TEMPERATURE = 0.2
+REFUSAL_TEXT = "ANS: could not answer this one, try another photo"
 MAX_SIDE = 1024  # the ESP32 sends SVGA (800x600); keep the laptop path comparable
 
 
@@ -95,7 +102,7 @@ def solve_anthropic(jpeg: bytes, model: str = ANTHROPIC_MODEL, effort: str = "lo
         ]}],
     )
     if resp.stop_reason == "refusal":
-        return "ANS: could not answer this one, try another photo"
+        return REFUSAL_TEXT
     return "".join(b.text for b in resp.content if b.type == "text")
 
 
@@ -115,6 +122,109 @@ def solve_openai(jpeg: bytes, model: str = OPENAI_MODEL) -> str:
         ],
     )
     return resp.choices[0].message.content or ""
+
+
+def gemini_thinking_config(model: str) -> dict:
+    """Least thinking each model family allows, to keep latency low.
+
+    Gemini 2.5 Flash takes a token budget (0 = off); Gemini 3.x takes a level.
+    """
+    if model.startswith("gemini-2"):
+        return {"thinkingBudget": 0}
+    return {"thinkingLevel": "minimal"}
+
+
+def gemini_request(jpeg: bytes, model: str = GEMINI_MODEL) -> tuple[str, dict]:
+    """(url, JSON body) for a generateContent call. The key goes in a header, never the URL."""
+    body = {
+        "systemInstruction": {"parts": [{"text": SYSTEM_PROMPT}]},
+        "contents": [{"role": "user", "parts": [
+            {"inline_data": {"mime_type": "image/jpeg", "data": base64.b64encode(jpeg).decode()}},
+            {"text": USER_PROMPT},
+        ]}],
+        "generationConfig": {
+            "temperature": GEMINI_TEMPERATURE,
+            "maxOutputTokens": GEMINI_MAX_TOKENS,
+            "thinkingConfig": gemini_thinking_config(model),
+        },
+    }
+    return GEMINI_URL.format(model=model), body
+
+
+def gemini_text(resp: dict) -> str:
+    """Answer text from a generateContent response (thought parts skipped)."""
+    if resp.get("promptFeedback", {}).get("blockReason"):
+        return REFUSAL_TEXT
+    cands = resp.get("candidates") or []
+    if not cands:
+        return REFUSAL_TEXT
+    cand = cands[0]
+    parts = (cand.get("content") or {}).get("parts") or []
+    text = "".join(p.get("text", "") for p in parts if not p.get("thought"))
+    if not text.strip() and cand.get("finishReason") in ("SAFETY", "RECITATION", "PROHIBITED_CONTENT",
+                                                          "BLOCKLIST", "SPII", "IMAGE_SAFETY"):
+        return REFUSAL_TEXT
+    if not text.strip():
+        raise RuntimeError(f"gemini returned no text (finishReason={cand.get('finishReason')})")
+    return text
+
+
+class GeminiHTTPError(RuntimeError):
+    def __init__(self, code: int, detail: str):
+        super().__init__(f"gemini HTTP {code}: {detail}")
+        self.code = code
+
+
+def _tls_context():
+    """Verified TLS context. python.org builds ship without a CA bundle, so use certifi
+    or the macOS system bundle."""
+    import ssl
+    try:
+        import certifi
+        return ssl.create_default_context(cafile=certifi.where())
+    except ImportError:
+        mac = Path("/etc/ssl/cert.pem")
+        return ssl.create_default_context(cafile=str(mac) if mac.exists() else None)
+
+
+def _http_post_json(url: str, body: dict, headers: dict, timeout: float) -> dict:
+    import urllib.error
+    import urllib.request
+    req = urllib.request.Request(url, data=json.dumps(body).encode(), method="POST",
+                                 headers={"content-type": "application/json", **headers})
+    try:
+        with urllib.request.urlopen(req, timeout=timeout, context=_tls_context()) as r:
+            return json.loads(r.read())
+    except urllib.error.HTTPError as e:
+        try:
+            detail = json.loads(e.read()).get("error", {}).get("message", "")[:300]
+        except Exception:
+            detail = ""
+        raise GeminiHTTPError(e.code, detail) from None
+
+
+def solve_gemini(jpeg: bytes, model: str = GEMINI_MODEL, retries: int = 2, timeout: float = 90,
+                 post=_http_post_json, sleep=time.sleep) -> str:
+    """REST generateContent. Retries 429/5xx briefly (free tier is rate limited)."""
+    key = get_key("GEMINI_API_KEY")
+    if not key:
+        raise RuntimeError("GEMINI_API_KEY not found in env or Keychain")
+    url, body = gemini_request(jpeg, model)
+    attempt = 0
+    while True:
+        try:
+            return gemini_text(post(url, body, {"x-goog-api-key": key}, timeout))
+        except GeminiHTTPError as e:
+            thinking = body["generationConfig"]["thinkingConfig"]
+            if (e.code == 400 and "thinking level" in str(e).lower()
+                    and thinking.get("thinkingLevel") == "minimal"):
+                # Some models (e.g. gemini-3.8-flash) reject "minimal"; "low" is the next step up.
+                thinking["thinkingLevel"] = "low"
+                continue
+            if attempt == retries or not (e.code == 429 or e.code >= 500):
+                raise
+            attempt += 1
+            sleep(2.0 * attempt)
 
 
 def solve_claude_cli(jpeg: bytes, timeout: int = 240) -> str:
@@ -152,6 +262,8 @@ def solve_mock(jpeg: bytes, hint: str = "") -> str:
 
 
 def available_provider() -> str:
+    if get_key("GEMINI_API_KEY"):
+        return "gemini"
     if get_key("ANTHROPIC_API_KEY"):
         return "anthropic"
     if get_key("OPENAI_API_KEY"):
@@ -165,7 +277,10 @@ def solve(jpeg: bytes, provider: str = "auto", hint: str = "", **kw) -> Result:
     if provider == "auto":
         provider = available_provider()
     t0 = time.perf_counter()
-    if provider == "anthropic":
+    if provider == "gemini":
+        model = kw.get("model") or GEMINI_MODEL
+        text = solve_gemini(jpeg, model=model)
+    elif provider == "anthropic":
         model = kw.get("model") or ANTHROPIC_MODEL
         text = solve_anthropic(jpeg, model=model, effort=kw.get("effort", "low"))
     elif provider == "openai":

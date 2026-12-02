@@ -26,7 +26,7 @@
 #warning "secrets.h missing: copy secrets.h.example to secrets.h (placeholders used)"
 #define WIFI_SSID "your-wifi"
 #define WIFI_PASSWORD "your-password"
-#define LLM_PROVIDER 0
+#define LLM_PROVIDER 2
 #define LLM_API_KEY ""
 #define LLM_MODEL ""
 #endif

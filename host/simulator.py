@@ -2,7 +2,7 @@
 """Virtual calculator + virtual ESP32 over the simulated TI link.
 
   python host/simulator.py --image host/test_images/quadratic.png --mock
-  python host/simulator.py --image photo.jpg --provider anthropic
+  python host/simulator.py --image photo.jpg --provider gemini --llm-model gemini-3.5-flash
   python host/simulator.py --webcam 0 --model ti84plus
   python host/simulator.py --image x.png --mock --keys ENTER,RIGHT,GRAPH,CLEAR
 
@@ -37,7 +37,7 @@ def main(argv=None) -> int:
     src = ap.add_mutually_exclusive_group(required=True)
     src.add_argument("--image")
     src.add_argument("--webcam", type=int)
-    ap.add_argument("--provider", default="auto", choices=["auto", "anthropic", "openai", "claude-cli", "mock"])
+    ap.add_argument("--provider", default="auto", choices=["auto", "gemini", "anthropic", "openai", "claude-cli", "mock"])
     ap.add_argument("--mock", action="store_true", help="same as --provider mock")
     ap.add_argument("--model", default="ti84plus", choices=list(sim.MODELS))
     ap.add_argument("--llm-model", default=None, help="override the provider's model id")
