@@ -24,6 +24,11 @@ Detalle y fuentes: `fit-and-text-ux-research-2026-12-07.json`.
 - XIAO Sense armada mide 21 × 17,8 × 15 mm; no hay prueba pública de que cierre sin modificar la tapa.
 - Cierre: foto de la TI abierta desde arriba con regla + plastilina para el alto libre.
 
+## 3b. Herramienta para abrir la TI
+- Tornillos de la tapa trasera: 6 × Torx T6 hundidos ~7,5 mm (guía iFixit TI-83 Plus, mismo chasis). Hace falta T6 de vástago largo y fino; las puntas de kit en portapuntas grueso no llegan. Tapita de la pila de respaldo: Phillips #00.
+- 7/12: Pedro no pudo abrir con sus destornilladores. Comprar T6 largo (ML ~$4.300, llega mié).
+- "Arriba de las pilas" = entre la pared del compartimento y la tapa, con las AAA puestas (sigue vigente). "Adentro del compartimento" = reemplazar AAA por LiPo (descartado).
+
 ## 4. Cámara: lente y agujero
 - Agujero chico en la tapa trasera; cámara en cable plano largo si no entra apilada.
 - Ojo con la tapa deslizante guardada atrás: no tapar el lente.
