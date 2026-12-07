@@ -7,3 +7,4 @@ firmware/**/build/
 *.pyc
 .DS_Store
 tools/.fb_replies_state.json
+tools/out/

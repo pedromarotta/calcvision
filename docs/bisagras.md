@@ -15,7 +15,7 @@ Detalle y fuentes: `fit-and-text-ux-research-2026-12-07.json`.
 - ~~Waveshare S3-ETH (InnoMakeBright)~~: trae Ethernet, no entra.
 - Sin cámara (plan B): ESP32-C3 SuperMini, 22,5 × 18 mm. Entra arriba de las pilas (zona probada por TI-32 y ti84-ai).
 - Con cámara (plan A): ESP32-CAM Ai-Thinker, 27 × 40,5 × 4,5–6 mm sin la cámara.
-- Recomendación: comprar las dos; la C3 es barata y asegura la demo.
+- ~~¿Comprar la C3?~~ Decidido 7/12: se compran 2 C3 SuperMini (ML, ~$6.900 c/u). La ESP32-CAM (+MB, $26.000) se decide después de medir la TI abierta.
 
 ## 3. ¿Dónde entra la placa? (decide si hay cámara adentro)
 - Arriba de las pilas: franja estimada ~72 × 22–25 mm, alto ~5–6 mm. Entra la C3. La ESP32-CAM (27 mm) no, salvo que la franja real mida ≥28 mm.
