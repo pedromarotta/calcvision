@@ -1,0 +1,41 @@
+ClrHome
+Disp "AI TUTOR","NOT FOR EXAMS"
+Pause
+Lbl A
+ClrHome
+Disp "TYPE IN CAPS"
+Input "QUESTION:",Str0
+2→C
+Send(C)
+Send(Str0)
+0→S
+Repeat S
+Get(S)
+End
+Get(E)
+Get(N)
+0→P
+Lbl B
+Get(Str1)
+ClrHome
+For(I,1,length(Str1),16)
+Output(1+int((I-1)/16),1,sub(Str1,I,min(16,length(Str1)-I+1)))
+End
+Output(7,1,"ENTER NEXT")
+Pause
+P+1→P
+If P<N
+Then
+15→C
+Send(C)
+Send(P)
+0→S
+Repeat S
+Get(S)
+End
+Goto B
+End
+Menu("AI TUTOR","ASK AGAIN",A,"EXIT",Z)
+Lbl Z
+ClrHome
+Stop

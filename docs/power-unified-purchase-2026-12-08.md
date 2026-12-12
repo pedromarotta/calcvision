@@ -1,0 +1,70 @@
+# Plan único de compra/alimentación — 8dic2026 16:29–16:34 ART
+
+## Decisión y alcance
+**Comprar/preparar un solo núcleo de pruebas secuenciales, no tres baterías ni todas las rutas a la vez.** CarritoML útil sigue **25unidades24ofertas,$278993,67** aCP1112; esta lectura16:31 coincide24IDs yC3×2delinforme. ConsultéMisComprasmedianteenlacerealheader;últimacompra visible2025, **no orden delproyecto confirmada** en cuenta observada16:32. Usuario puede estar pagandoenotrapantalla; no cambiéniselec­ciónniproductosnipedidospagos. t13checkoutviejo321913,20NOusar.
+**No cerré compra ni añadí baterías inciertas.** Hay núcleo de banco abastecido; autonomía interna para3placas NOcerrada y celdaLiPo protegida local≤viernes11NOabastecida. Esto es plan de compra con bloqueos, no validación física de autonomía.
+
+## Núcleo común YA seleccionado, sin recomprar
+- 1combo **MLA2607242140** BestonBST-C800 +4AAA NiMH1,2V,1350mAhdeclarados: **$14418,97 +$7490envío** incluidos en278993,67; checkoutpreviojue10. No capacidad/corriente medidani reinterpretarlascomoLi-ion1,5V. Cargador sóloNiMH,2slots =>cargar4en2tandas; no cargadordeLiPo.
+- 1pack **MLA2058544894** HobbyTronica5paresconectores2pines con22AWG20cm,$6405, incluido/envíoconsolidadojue10: usar1parporramasecuencial, no5packs. Identificarpolaridad conmultímetro; nombreJSTmicroNOpruebaJST-PH2compatibleconcellAdafruit.
+- MultímetroDT830D, soldador+estaño+termocontraíble,alicate,flux,Dupont,niveladores,USB-C/microUSB/miniUSB/adaptadorMac yaenkit. No nuevo cable/fusible aleatorio para llenarenvío.
+- Fuente5VUSBadecuada para bancoesprerrequisito: cablesnodanenergía y cargadordeNiMHnoes fuenteparaESP por sísolo. Confirmar adaptadorUSBdeusuario conrating/cablebueno, no afirméque compreunafuenteque noestáenBOM.
+
+## A) XIAO ESP32-S3 Sense SI obtiene placa exacta
+**No comprada/incluida actualmente**; no confundir S3PlusconSense/cámaraincluida. Firmware y pinout deben corresponder.
+### A1. BancoUSB
+XIAOS3SenseporUSB-C5Vdecalidad; no necesitaLM2940+caps+perfboardpornorma. TI conserva4AAA, conectarmasa/señales segúninterfaz, no inyectar5ValseñalTI. Núcleocomún permiteprobar una placa a lavez.
+### A2. Compartir4AAA NiMH
+Es **experimento acotado**, no packreciéncargadopermitido por defecto. Seeedwiki https://wiki.seeedstudio.com/xiao_esp32s3_getting_started/ dice5Vpinconentradaexternarequiere**diodoserie,ánodobatería,cátodo5V**. El diodo no regula y la caída cambia con corriente/temperatura. Se necesita medirVMAXreciéncarga, tensióntrasdiodoalcapturarWiFi ylímites deplaca exacta; restarle0,45Vnominalnoautoriza todoelrango. DesconectarfísicamenteramabateríaantesUSB/programación; noconfiarenunúnicodiodocomopowerpathuniversal.
+**Pieza faltante identificada:**1N5817DO41depasante para esa rama; noestabaenlas24ofertas. Oferta fuente concreta/noCandy **ARSUMOpack10$5000**,stockpúblico8,SKUdecatálogoDI-1N515580: https://arsumo.com.ar/productos/1n5817-diodo-schottky-1a-20v-do-41 . Cotizadorreal1112del16:24: **Cabify09–10dic$4192,16, total$9192,16**; retiroPabloNogués09–10gratis,total5000. Peorfecha observadajue10,no garantiaentregareal. Noañadíporque la arquitectura final y presupuesto drop necesitan validación, no tocar carritoML mientrasusuario paga. Es comprareutilizable de pruebas si se decide rutaAAAXIAO, NOcomprar10baterías.
+Datasheet https://www.vishay.com/docs/88525/1n5817.pdf :VRRM20V,IFAV1Acondicionadotérmicamente, VFmáx0,450V@1Aensayopulsado,catodobanda. Vendedor noafirmafabricanteVishay: calificafamilia,noautenticidadlote. Medirdrop/picos/temperaturaconTI+ESP.
+### A3. LiPo aBATnativo
+Una sola **1S3,7Vnominal/4,2Vmáxcarga,PCMprotección documentada**, corriente continua/picos suficientes, conectorpolarizadoyencastre es la compraqueactivaría esta ruta. **NINGUNA asícalificadaenstocklocal≤11se encontróenestapasada y NOestácomprada.** No sustituirporLEONTECSsinrating verificable. No rawLiPoa3V3, no 2S/3S, noLiHV4,35V.
+WikiSeeedpublicaBAT3,7V, valores típicosSenseconexpansiónycam: captura~366mAa3,8V,WiFiactivo~110mA; son típicos,no máximo absoluto que sustituya márgenes. Tabla mezcla revisionesyfamilia,carga50mA/100mA: confirmarmodelo/revisión; ambas inferiores500mAdeejemploceldaabajo, peronocargarbateríadiferentesinespecificación. PadsBATno sonautomáticamenteunjackJST; hacenfalta pigtail**JST-PH2mmhembra exacta** silaceldalotrae, polaridadmedida, desconexiónaccesibleyaislamiento. PackJSTactualnopruebaPH2/polaridad; no forzar conectores. Soldara cables/pads conbateríadesenchufada,nuncaalpouch.
+
+## B) Classic ESP32-CAM OV2640 +MB seleccionado
+CAM **MLA2387042894**1yMB **MLA1138363194**1; no duplicadocomboCAMviejo. BancoporMBUSB-C5V, flashapagadoinicialmente, verificar3V3/arranque/captura/WiFi/temperatura.
+**Compartir4AAA:** mismosNiMH/disconnect/cable/protecciónreutilizables, pero ventana de ensayo previa4,9–5,1Vreposo y≥4,8Venentrada5Vdurantecarga. No requiereponereldiodoXIAOindiscriminadamente: su caída puede eliminar margen ynoresuelvebackfeedMB. CargarNiMHafuera, no pinesplaca. PrecisaPPTCprovisionalcoordinadoycorrienteprobada; noreutilizarPPTC075parahotCAM0,5Asiningeniería.
+**LiPoalternativa:** BATnativonoexisteporanalogíaconXIAO. Requiereboost5Vregulado documentado alVinmínimodeceldaycorrientedecaptura, más cargador1Scompatible/protección/desconexiónyaislamientoUSB-MB. Celda solaNOresuelveCAM. MantenerTI4AAAaparte, no sacrificarlasparasupuestofit. **Boost+chargercompactolocalcalificadonoabastecido**; notellarautonomíacerrada.
+
+## C) ESP32-C3 SuperMini sin cámara seleccionado
+**MLA2529309136×2**sondosplacasno dosbateríasnecesarias. Probarunaporvez conUSB-C5V, firmwareespecífico. MismanormaNiMHacotadacercade5V,respeta techoficha5,5V y3V3medido; NO4NiMHreciéncargadasporse.
+LiPosecuencialpodríausarMISMOpaqueteceldaprotegida+boost5VqueCAM,enotroensayo, nuncaambascargasasumidasconectadasenparalelo. Charger/boost/proteccióndeben dimensionarse por peorcasoCAM+númeroactualdeplacas. No raw4,2Va3V3,no circuitos1117alazar ni retirarreguladorpornecesidadimaginaria.
+
+## RespaldoLM2940, CONDICIONAL no imprescindible paraXIAO
+ActualML **LM2940CT5.0 MLA758861641$5400+$7490envío**, incluido,total278993,67,últimocheckoutvie11cumpleplazorevisado11. Reddepruebarequiereexactoentrada0,47uF+salida47uF+soporteperforado+protección/desconexión. **EC4ítems$1382**: POLYMFR075711,MULZ5UM0,47140,ELE47X25-10567,EXP.SFAZ.5070464,todos1. Cotizadorcheckoutreal1112superóemailguest,NOcuenta/pedido:retiro0,enlocaleslunvie10–17; OCA domicilio10376,93=>**11758,93total**; OCAsucursal8301,47=>9683,47. **ECno dafechapreparación/entrega ni stockporlocal**, no garantizoviernes11.
+LM2940necesitaventanaaltaalkalina, no mantiene5Vdetodo4AAANiMH. Output47uFESRno garantizadaenvendedor: compraexperimental,estabilidadrequierecargalimitada/medición, nopruebaDMMsuficienteparaoscilación. PTCMF-R075sóloensayopreviocontinua≤0,40A/ambiente≤40°Cconpicoscaídaverificados. No llamado“fusibleuniversalseguro”.
+No compraraparteHobbykit600caps$22999pararesolverEC$140. Hobby47uF25V×10$2385+$4990llega9–10real; TodoMicro3×7$2914+$4589llega9,pero30×70noexacta50×70: sonreemplazoscondicionales,máscaros,no completaríanPTC+capentrada.
+
+## Búsqueda protegida de fabricante: resultado y límites verificables
+ReferenciaTÉCNICA preferible a anónima: **Adafruit258/LP5035621200mAhconPCM**, https://www.adafruit.com/product/258 ,34×62×5mmnominal,23g,JST-PH2mm,cables2A; documentoantiguopackmáx**62,5×35,5×5,2mm**conPCM. Vendedorpublica4,2Vllena,3,0VcutoffPCM,protecciónsobrecarga/sobredescarga/cortos, **cargamáx500mA**. No importarcapacidadcomoamperaje. FabricantePKCELLLP503562publica1Cdescargacontinua1200mA,0,5Ccarga600mA: https://www.batterypkcell.com/lp503562-lithium-polymer-battery-product/ . **NOtransferirautomáticamenteese1C a todaAdafruit258actual**: documentaciónactualPDFno pudoextraersetextoconherramientaslocales,páginaAdafruitnoexplicitaImaxdescargadellote; queda cotejarPN/hojarevisiónactual. La referencia mejora protección/carga/dimensiones,pero NO esunacompra localcalificada con todoestablecido.
+Pasadaacotada real: consultasAdafruit258/LP503562, SparkFunPRT-13855, catálogosHobbyTronica“lipo”,TodoMicro“bateríalitiopolímero”,Arsumobaterías,RCJuampa1S,Probattery. No ofertalocalconmarca/PCM/corrientedescarga/entrega≤11reunidas. Hobby“lipo”sinresultados; TodoMicro606090P8000mAh6×60×90sinStockynoadmisiblefitconocido; ArsumoTattu3S450mAh11,1V/CNHL2SLiHV7,6VNOson1S4,2Vprotegidas; RCJuampaRCceldasnoPCMprobada; ProbatterycatálogoWixnoofertaceldadocumentadarecuperada; búsquedas generales devolvieronprincipalmentefueraArgentinaoresultadosirrelevantes. **Esto esfallodesourcing/confirmación, NO pruebaquesemejantecelda jamás existaenArgentina.** No prometerfecha/calcularprecioARSinoferta.
+Boostreferencia **AdafruitPowerBoost1000C2465** https://www.adafruit.com/product/2465 publica1A+desde3,7V,5,2Vsalida,carga1Aconloadsharing. **No emparejarconAdafruit258cargamáx500mAsinmodificar/cualificarcargador: excede.** NohaydocumentaciónlocalPNstock≤11; sus5,2Vtampocoson5,0VexactosdemandadosporCAMficha,nocertificarcon“universal5V”. PowerBoost500C1944carga500mAcompatibleconlímiteejemplo,pero sucapacidadmínVin3V/peorcasoCAMnoprobada aquí. No recalificar porratingsdelchipconmutador. MT3608sípuedelevantarde1S,perosinvendorcurvaIout@Vin3V/ratingtérmico/ycelda PCM no esunpaquetecalificadoporse; siguecandidatonocompra.
+
+## Totales incrementales/recomendación final
+**Asegurado como núcleo comprado NO: permanececarrito, no pagué.** BaseMLcotizadaactual278993,67incluyeNiMH/JST/cables/herramientas/LM. Incrementosopcionalesporruta:
+1. PruebasUSBcomunes: **$0comprasnuevas** si fuenteUSBadecuadayaexiste; confirmarposesión/rating. Nodarloincluido automáticamente.
+2. AAAXIAOconserie1N5817: **+$9192,16entregado** (o5000retiro) => cotizaciónaritméticabase **288185,83**, no totaldeunúnicocheckout, no todoelrangobateríaaprobado. Diodonoañadido/ningunafactura.
+3. RespaldoLM+EC4: LMyaestáenbase,no sumar5400otravez; **+$1382retiro** =>280375,67, o **+$11758,93domicilio** =>290752,60. FechadeECpendiente.
+4. Ambos experimentos:base+diodeentregado+ECretiro **289567,83**;conECdomicilio **299944,76**. **NOrecomendacióncomprartodo**; seleccionarsegúnruta.
+5. LiPo: **TOTALNOcerrado**, faltaofertacalificada decelda+conectorcorrecto+yboost/cargadorparaCAM/C3; nocotizarUSDimportadocomosi llegara11ni inventarporcentajesdeéxito/autonomía.
+Recomiendoadquirirkitútilcomún y probarUSB/3placassecuencialmente; **esperar compraLiPohastaqualificarceldaexacta/stock/entrega/físico**, no compraanónima para cerrarlistado. ManteneropcionalLM/ECcomodesarrollo, no imponerloXIAO. SiPadroeligeAAAXIAO,sepuedepreparar1packdiodoscotizado,pero debeasumirsepruebaacotada,noalimentaciónacabada.
+
+## Bloqueos que impiden “tenemostodo”
+- XIAOS3Senseobtenciónexactanoconfirmada/cartnoincluyeplaca.
+- Celda1Sprotegida fabricantemaxcurrent+arribo≤11nohallada; ningunaañadida.
+- Boost/chargercomúnCAM-C3noabastecido, no backfeedresueltoautomáticamente.
+- Encajebatería+PCM+conector+cables+cámara/placasconTI4AAAintactas sinmedición: no conformidadevolvente; nousar35×62×5como“entra”.
+- RangoNiMHdropybursts/PTC/temperatura/runtime/nooscilaciónLMrequierenensayofísico.
+- ECfecha/cualsucursalpreparaciónporconfirmar;OCAprecioexactoconocido nofecha.
+No hubo nuevasadiciones: añadirpartesdeunaparticularrutaantesresolverestoproduciríaotrocarrito“completo”falso. No poderesdecompraejercidosnioutreachnuevo.
+
+
+## Cierre accionable — 8dic2026 16:42 ART
+Sustituye «diodo no añadido» de las secciones anteriores.
+- Mis Compras inspeccionado: primera compra visible 11dic2025; no nueva orden del proyecto visible. Núcleo ML no repuesto ni duplicado.
+- **AÑADIDO qty1 pack10 1N5817 DO-41 a carrito propio Arsumo**, producto230267467, variante1014821994, SKU DI-1N515580. Antes0/después1; input quantity[3770265433]=1. Subtotal $5.000 + Cabify CP1112 $4.192,16 = **$9.192,16**. Fecha real calculador de carrito **9–10dic**. https://arsumo.com.ar/productos/1n5817-diodo-schottky-1a-20v-do-41 . No pedido/pago ni checkout final Arsumo; evidencia carrito y cotizador. «Gracias por su compra» es texto preexistente del calculador, no confirmación.
+- No consolidación demostrada: CAM MLA2387042894 permanece en ML19999+8990; diodo en web propia/otra logística. No restar8990. Búsqueda ML no halló exacta oferta Arsumo; pack4 MCC CYBEROFICE MLA612079903 $3409 inspeccionado llega jueves–sábado12, falla11 y no añadido. No cambié cámara ni otras selecciones. **Incremento preparado9192,16; suma dos carritos288185,83**, EC opcional aparte. No ahorro de consolidación acreditado.
+- **Review ML nuevo** https://www.mercadolibre.com.ar/checkout/review/onestep?session_id=6172670d1df04cd7b60067e10135e9ef&channel=marketplace&pref-id=41e4d428 :24filas25unidades,244427,97−11874,30+46440=**278993,67**, sin cambios. Nueve grupos con opción seleccionada:1miércoles9gratis;2miércoles9$6990;3miércoles9gratis;4miércoles9$8990;5jueves10$7490;6jueves10$7990;7jueves10$7490;8jueves10gratis;9viernes11$7490. **Todos los seleccionados ML≤viernes11**, estimaciones checkout no garantía. Destino/selección preservados; no elegí medio de pago ni pulsé Pagar. t13 intocado; t14 nueva revisión.
+- 1N5817 familia20V1A/DO41 conforme datasheetVishay88525 previamente revisado; Arsumo no documenta marca del lote: no autenticidad Vishay acreditada. **Diodo no regula tensión**; caída variable no autoriza cuatroNiMH recién cargadas ni garantiza ventana completa. Medir pack fresco/salida tras diodo/mínimo bajo cámaraWiFi/temperatura y límites exacta revisiónXIAO. Ánodo fuente, cátodo banda a5V; desconexión física batería antesUSB.
+- Núcleo común de banco preparado para pruebas secuenciales XIAO(si se consigue), CAM+MB y C3. FuenteUSB adecuada prerrequisito; autonomía/encastre no validados. **Bloqueo LiPo:** no celda1S protegida local con fabricante/corriente continua/carga/stock/entrega≤11 simultáneamente acreditados; boost/cargadorCAM-C3 tampoco cerrado. No nuevas búsquedas ni baterías inciertas. EC4$1382 conserva fecha preparación desconocida: respaldoLM condicional, no parte de entregas aprobadas.

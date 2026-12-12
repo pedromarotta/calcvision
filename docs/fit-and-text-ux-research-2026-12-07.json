@@ -1,0 +1,1305 @@
+{
+  "summary": "Estimate if ESP32 camera boards fit inside a TI-84 Plus, and research text-input UX for TI-84 + AI",
+  "agentCount": 8,
+  "logs": [],
+  "result": {
+    "fit": {
+      "verdict_per_board": [
+        {
+          "board": "ESP32-C3 SuperMini (no camera), UNO Electro, ARS 5,644, 57 in stock",
+          "fits": "likely",
+          "where": "Zone A: the flat band inside the back cover just above the AAA battery recess, where TI-32 put its board. Second option: flat on the left side of the logic board above the battery-contact shield, as plausibly seen in Bug's video and the Cemetech t=20795 bench photo.",
+          "key_numbers": [
+            "Board 22.52 x 18.00 mm [official, vendor datasheet] https://www.th3dstudio.com/wp-content/uploads/2024/05/ESP32-C3-SuperMini-datasheet.pdf",
+            "Thickness 4.5 mm [guess, single secondary source] https://components101.com/node/3188",
+            "Zone A about 76 x 25 mm footprint, at least 5-6 mm deep [derived from photo pixels and the TI-32 lower bound] https://hackaday.com/wp-content/uploads/2024/09/TI-32.jpg",
+            "Proven to close there: a 72.0 x 22.0 x 1.6 mm PCB with a XIAO C3 (21 x 17.8 mm) on top [measured, KiCad] https://github.com/chromalock/TI-32/blob/main/pcb/cheating-calc.kicad_pcb",
+            "Footprint margin against the proven XIAO C3: 1.52 mm longer and 0.2 mm wider [derived]",
+            "Margin against zone A: about 7 mm across the band (25 - 18) and about 53 mm along it (76 - 22.5) [derived from pixel estimates, +/- several mm]",
+            "Height margin: 4.5 mm board vs a stack of about 6.1 mm already proven (1.6 mm PCB + about 4.5 mm XIAO) leaves about 1.5 mm if mounted bare [derived; XIAO height from https://printables.com/model/562613-seeed-studio-xiao-esp32c3/comments, measured by one user]"
+          ],
+          "reasoning": "The footprint is almost the same as the XIAO ESP32-C3, which is proven to close inside a TI-84 Plus SE in zone A without cutting the case (TI-32 and Llamainator). Mounted bare, it is thinner than the proven TI-32 stack. The only gaps are that no precedent uses this exact board and the standard non-Silver back case is assumed to match the SE. It has no camera interface, so it only covers the text and AI part."
+        },
+        {
+          "board": "Classic ESP32-CAM AI-Thinker (OV2640), UNO Electro, ARS 23,717, 11 in stock",
+          "fits": "unlikely",
+          "where": "Not in zone A (too wide). Option 1: zone B (ribbed upper back cover) after trimming the ribs, if the measured depth is enough. Option 2: zone C (the AAA bay), but only if the AAAs are replaced by a flat LiPo plus a boost converter. Move the camera on a longer 24-pin FPC to a drilled hole.",
+          "key_numbers": [
+            "Module 27 x 40.5 x 4.5 mm (+/-0.2), excluding the folded camera, lens and headers [official] https://datasheet.lcsc.com/lcsc/Ai-Thinker-ESP32-CAM-C277946.pdf",
+            "A seller lists 27 x 40.5 x 6 mm [guess, seller claim] https://www.mercadolibre.com.ar/esp32-cam-camara-wifi-bt-arduino-ov2640-2mp-cam-mb-usb/p/MLA2075690332",
+            "Zone A width about 25 mm vs 27 mm board: about 2 mm short [derived]. It is 4.6 mm wider than the proven 22.4 mm TI-32 board [derived] https://thellamainator.github.io/TI84-AI-Mod/ordering-the-pcb",
+            "Zone B footprint about 75 x 51 mm, margins about 34.5 x 24 mm; depth unknown (guessed 4-7 mm) [footprint derived, depth guess] https://hackaday.com/wp-content/uploads/2024/09/TI-32.jpg",
+            "Zone C about 46 x 51 mm, at least 10.5 mm deep: margins about 5.5 x 10.5 mm footprint and at least 4.5 mm depth over a 6 mm board [derived] https://hackaday.com/wp-content/uploads/2024/09/TI-32.jpg ; AAA diameter 10.5 mm [official] https://energy.panasonic.com/na/business/products/dry/models/R03NWC",
+            "OV2640 module about 21 x 12.5 x 5.85 mm including its short FPC [guess, from a search snippet] https://www.arducam.com/product/arducam-ov2640-camera-module-2mp-mini-ccm-compact-camera-modules-compatible-with-arduino_m0031esp32-esp8266-development-board-with-dvp-24-pin-interface_/",
+            "Long-FPC OV2640 with a 75 mm cable exists [official, seller] https://probots.co.in/ov2640-120-degree-wide-angle-lens-2mp-camera-module-24pin-75mm.html"
+          ],
+          "reasoning": "No precedent puts this board inside a non-CE TI-84. It is wider than any proven slot. Zone B depends on a rib depth nobody has measured. Zone C has room but forces a power redesign, while ti84-ai feeds 4 x NiMH straight into VUSB. Camera relocation is easy with an aftermarket long FPC. It is in stock locally and cheap. Note that ti84-ai targets the ESP32-S3, so this classic ESP32 needs a pin-map and firmware port (inference)."
+        },
+        {
+          "board": "Waveshare ESP32-S3-CAM-OVxxxx (OV5640 SKU 33699), the board originally assumed",
+          "fits": "unlikely",
+          "where": "Zone A is impossible. Only zone B after trimming the ribs (depth unknown) or zone C with the AAAs removed. Also, no Argentine seller was found.",
+          "key_numbers": [
+            "PCB 37.00 x 37.00 mm, R2.25 [official drawing] https://docs.waveshare.net/assets/images/ESP32-S3-CAM-OVxxxx-details-size-c752c013bb4256da6dcaa421676cd6b6.webp",
+            "39.2 mm including the 2.20 mm USB-C overhang [derived from the same drawing]",
+            "Total height with camera: NOT FOUND https://docs.waveshare.com/ESP32-S3-CAM-OVxxxx",
+            "It is 14.6 mm wider than the proven 22.4 mm slot [derived] https://thellamainator.github.io/TI84-AI-Mod/ordering-the-pcb",
+            "Zone C margins: 46 - 39.2 = about 6.8 mm and 51 - 37 = about 14 mm [derived]. Zone B margins about 36 x 14 mm [derived]; both footprints are pixel estimates https://hackaday.com/wp-content/uploads/2024/09/TI-32.jpg"
+          ],
+          "reasoning": "The footprint is too large for the only proven slot, and the height is unpublished. It could physically fit in the AAA bay or a de-ribbed upper back cover, but nobody has done it, and it is not sold at HobbyTronica (see the next entry)."
+        },
+        {
+          "board": "HobbyTronica ARS 58,560 item = Waveshare ESP32-S3-Touch-LCD-2-C (SKU 29668)",
+          "fits": "no",
+          "where": "Nowhere inside as sold. If stripped (LCD removed, headers desoldered), the 48.2 x 35 mm PCB could only go in zone C, which is not practical by Sunday.",
+          "key_numbers": [
+            "Overall 58.80 x 37.10 mm, PCB 48.20 x 35.00 mm, 9.70 mm thick excluding headers [official drawing] https://docs.waveshare.com/assets/images/ESP32-S3-Touch-LCD-2-details-size-278bc3bf787fd611bc1c00415ceca7c9.webp",
+            "Listing ARS 58,560 [official, seller] https://hobbytronica.com.ar/productos/esp32-s3-touch-lcd-2-240x320-imu-6-ejes-camara-ov5640-5mp-wifi-bluetooth-n86d9/",
+            "Zone C with the bare PCB: 46 - 48.2 = about -2.2 mm along the 46 mm axis, so it must be rotated; 51 - 48.2 = 2.8 mm and 46 - 35 = 11 mm [derived, pixel estimates]",
+            "Zone A depth of at least 5-6 mm vs 9.7 mm [derived]"
+          ],
+          "reasoning": "This is a display dev board, not a camera module. The laminated LCD and the factory headers make it far too thick and wide for any proven zone. It is the wrong product for this build."
+        },
+        {
+          "board": "Waveshare ESP32-S3-POE-ETH-CAM-KIT (OV5640, SKU 28772)",
+          "fits": "no",
+          "where": "None as sold. The PCB outline alone matches zone A, but the RJ45 and PoE parts rule it out.",
+          "key_numbers": [
+            "72.80 x 21.00 mm; RJ45/USB end section 19.87 mm; height NOT FOUND [official drawing] https://docs.waveshare.net/assets/images/ESP32-S3-ETH-details-size-e17a2432fc60e98e2ed27afcdbea08cc.webp",
+            "Zone A about 76 x 25 mm: about 3 mm and 4 mm footprint margin [derived]",
+            "Price ARS 73,200, stock contradictory [official, seller] https://www.innomakebright.com.ar/productos/kit-esp32-s3-ethernet-poe-camara-5mpx-ov5640-sd-usbc-186f6/"
+          ],
+          "reasoning": "The footprint is very close to the TI-32 board, but the RJ45 height is unpublished and almost certainly well above the 5-6 mm proven depth (my judgement, no number found). Desoldering the jack is possible in theory, but there is no evidence for it and it is the most expensive option."
+        },
+        {
+          "board": "Reference: XIAO ESP32S3 Sense + long-flex OV5640 (unavailable locally)",
+          "fits": "likely",
+          "where": "Position not published. Defalt built it in a black standard TI-84 Plus with a drilled lens hole in the back cover, probably in the upper ribbed area (unconfirmed).",
+          "key_numbers": [
+            "21 x 17.8 x 15 mm assembled [official] https://www.seeedstudio.com/XIAO-ESP32S3-Sense-p-5639.html",
+            "15 mm vs the proven zone A depth of at least 5-6 mm [derived]",
+            "Local stock: ARS 54,700, OUT OF STOCK https://www.innomakebright.com.ar/productos/xiao-esp32-s3-sense-camara-ov3660-microfono-tinyml-voz-ia-cfr49/",
+            "Defalt build: https://www.youtube.com/watch?v=i51ieVU2Ers [measured video metadata]"
+          ],
+          "reasoning": "This is the only camera-inside precedent for our exact calculator model. It works because the camera is moved on a long flex and the board probably goes somewhere other than zone A. It is out of stock, so it is a template, not an option."
+        }
+      ],
+      "free_spaces": [
+        "Zone A, proven: flat band inside the back cover just above the battery-door recess, with a central boss by the SR44 backup-cell pocket. About 76 x 25 mm, at least 5-6 mm deep [derived] https://hackaday.com/wp-content/uploads/2024/09/TI-32.jpg ; anything up to about 72 x 22 x 1.6 mm PCB plus a XIAO C3 is proven to close [measured] https://github.com/chromalock/TI-32/blob/main/pcb/cheating-calc.kicad_pcb",
+        "Zone B, unproven: ribbed upper back cover behind the LCD and CPU. About 75 x 51 mm footprint [derived]; depth unknown, guessed 4-7 mm [guess] https://hackaday.com/wp-content/uploads/2024/09/TI-32.jpg . This is where the antenna goes (https://github.com/ivan-grebe/ti84-ai), so a camera board here would share space with it.",
+        "Zone C: AAA bay, about 46 x 51 mm and at least 10.5 mm deep, about 24 cm3 [derived] https://hackaday.com/wp-content/uploads/2024/09/TI-32.jpg . Only free if the 4 x AAA are replaced by a LiPo plus boost converter.",
+        "Zone D: side channels beside the battery wells, about 16-17 x 75 mm each, depth unknown [guess] https://hackaday.com/wp-content/uploads/2024/09/TI-32.jpg . Possible routes for wires or an FPC.",
+        "Logic-board surface, left side above the battery-contact shield: a bare XIAO C3 is plausibly placed here in Bug's tutorial (unconfirmed; low-res frames) https://www.youtube.com/watch?v=7V_rGwuT2pE ; Cemetech bench photo https://i.imgur.com/U4bWvHI.jpeg",
+        "Top edge strip, about 22 mm: occupied by the mini-USB, the 2.5 mm jack and the LCD flex. Not usable [derived] https://imgur.com/a/EiM788S"
+      ],
+      "camera_placement_options": [
+        "Option 1, the precedent: drill a small hole in the back cover, probably in the upper ribbed zone B, and run the OV5640 or OV2640 to it on a long 24-pin FPC. This is what Defalt did in a standard TI-84 Plus (https://www.youtube.com/watch?v=i51ieVU2Ers). Hole diameter and position are not published. Size the hole to the lens barrel measured on arrival; the lens-holder size was NOT FOUND (https://www.espboards.dev/blog/esp32-camera-modules-compared/).",
+        "Option 2: put the board in zone A (or zone C) and run a long-FPC camera (40/50/60/75 mm variants exist: https://probots.co.in/ov2640-120-degree-wide-angle-lens-2mp-camera-module-24pin-75mm.html , https://www.aliexpress.us/item/3256804502948098.html) to a rib-free spot in zone B. Glue the camera with its lens pointing out of the back. This separates the thick camera from the thin board, so neither has to fit the other's depth.",
+        "Option 3: camera folded on the board, lens facing the back cover, with a hole drilled directly over it (ti84-ai's old README advice, commit 17b90bd, https://github.com/ivan-grebe/ti84-ai). The ESP32-CAM board (4.5-6 mm) plus a camera of about 5.85 mm [guess] makes roughly 10-12 mm, which only fits in zone C (at least 10.5 mm deep, marginal) [derived].",
+        "Option 4: lens hole through the battery door into zone C. Only possible if the AAAs are removed. DojoCalc uses a similar battery-area lens on the CE (marketing claim, different case): https://dojocalc.com/",
+        "Optics check: Waveshare's OV5640 is 68 deg diagonal and 4.1 mm focal length, F2.8 [official] (https://docs.waveshare.com/ESP32-S3-CAM-OVxxxx). Pointing out of the back means the user aims the calculator's back at the paper. Autofocus needs AF-VCC 3.3 V on pin 24 with AI-Thinker boards."
+      ],
+      "recommendation": "For Sunday: (1) Before buying anything else, open one TI-84 Plus and measure the free depth in zone A and zone B (rib height, PCB-to-cover gap) with calipers. No source publishes it, and it decides every camera option. (2) Baseline build: an ESP32-C3 SuperMini (ARS 5,644, in stock at UNO Electro) in zone A, the proven TI-32 location (22.52 x 18 mm vs a proven 72 x 22 mm slot, about 7 mm width margin, derived). Power from 4 x NiMH as in ti84-ai, plus 1 kOhm pull-ups/series resistors on the link lines (ChromaLock and Defalt both needed them). This gives a working, closed, uncut AI calculator on the text path. (3) Camera stretch goal: buy one AI-Thinker ESP32-CAM (ARS 23,717, in stock) and, if obtainable, a long-FPC (40-75 mm) OV2640 or OV5640. Fit it in zone B only if the measurement shows at least about 6-7 mm under the ribs after trimming (board 4.5-6 mm; the 6-7 mm requirement is a derived estimate). Otherwise use zone C with a LiPo plus boost converter. Drill a lens hole in the back cover, following Defalt. Budget time for porting the firmware from the S3 Sense to the classic ESP32 pin map. Do not buy the HobbyTronica ARS 58,560 item: it is the ESP32-S3-Touch-LCD-2-C display board (58.8 x 37.1 x 9.7 mm) and does not fit. Skip the S3-ETH PoE kit. With two calculators, use one for the safe C3 build and the other for the camera experiment.",
+      "biggest_uncertainties": [
+        "Interior depth: no published PCB-to-back-cover gap for zone A (only a lower bound of 5-6 mm) or zone B (4-7 mm is a guess). This decides every camera board.",
+        "All zone footprints are pixel estimates (+/- about 5 mm) from a Silver Edition photo. It is unverified whether the standard non-Silver TI-84 Plus back case has the same layout.",
+        "Camera module body and lens height, and the hole diameter needed: not found anywhere. Measure on arrival.",
+        "Defalt's board position and hole location are unpublished; only 101 x 180 storyboard frames were seen.",
+        "ESP32-C3 SuperMini thickness (4.5 mm) comes from a single secondary source.",
+        "Firmware: ti84-ai targets the ESP32-S3. An AI-Thinker ESP32-CAM (classic ESP32) needs a port, with unverified effort.",
+        "Stock at InnoMakeBright and HobbyTronica contradicts itself, and MercadoLibre listings could not be checked (HTTP 403)."
+      ]
+    },
+    "verify": {
+      "objections": [
+        "I re-checked these sources and they hold. The SuperMini is 22.5 x 18.0 x 4.5 mm with a 5V-pin input of 3.3-6.0 V max [official, secondary spec page] https://components101.com/development-boards/esp32c3-mini-development-board-datasheet-pinout. The TI-32 board is 'about 72.4 x 22.4 mm', 1.6 mm, 2 layers [official] https://thellamainator.github.io/TI84-AI-Mod/ordering-the-pcb. UNO Electro lists the ESP32-CAM at ARS 23,717 as 27 x 40.5 x 4.5 mm and also shows a 'Sin stock' badge next to '11 en stock' [official, seller] https://www.unoelectro.com.ar/productos/esp32-cam-camara-modulo-wifi-bt-arduino-ov2640-unoelectro/. The th3dstudio SuperMini PDF could not be parsed (binary stream), so I could not re-verify the 22.52 x 18.00 figure at that URL.",
+        "SuperMini, zone A along-axis margin: '~53 mm along the band (76 - 22.5)' overstates the free run. The TI-32 board has a 22 x 6 mm notch centred on one long edge to clear a central boss by the backup-cell pocket (per the raw research, KiCad source https://github.com/chromalock/TI-32/blob/main/pcb/cheating-calc.kicad_pcb). Full width is therefore free only for about (72 - 22)/2 = 25 mm on each side of the notch [derived]. That still fits 22.5 x 18 mm, but with about 2.5 mm of length margin per side, not 53 mm. Alternatively the board can straddle the notch at about 16 mm width, which is less than 18 mm and does not fit [derived].",
+        "SuperMini height margin: the 'about 1.5 mm spare' figure stacks two weak numbers. The zone A depth lower bound (>=5-6 mm) is itself derived from a XIAO height measured by one Printables user. The 4.5 mm SuperMini thickness comes from one secondary source and likely includes the USB-C receptacle. The result is still 'probably fits', but the 1.5 mm margin is not evidence. Fit holds only if the board ships without soldered headers or they are removed; a 2.54 mm header adds roughly 8+ mm [guess, typical header, no source checked].",
+        "SuperMini RF risk the verdict misses: the board has a tiny ceramic chip antenna and no U.FL connector. It is widely reported to have poor Wi-Fi from cramped antenna clearance, and nearby wires or metal detune it. Fixes include lowering TX power or soldering on a roughly 31 mm wire antenna [secondary, hobbyist reports] https://hackaday.com/2025/04/07/simple-antenna-makes-for-better-esp32-c3-wifi ; https://www.hackster.io/news/peter-neufeld-boosts-the-espressif-esp32-c3-supermini-module-s-wi-fi-range-with-a-bit-of-wire-005b9b187c57 ; https://community.home-assistant.io/t/esp32-c3-super-mini-wifi-signal-booster/657661. TI-32 and ti84-ai use the XIAO C3/S3 with an external FPC antenna stuck to the back cover, so the SuperMini does not inherit that RF precedent. Lying flat next to the logic board and silver shield inside a closed case, it may connect poorly. Plan a 31 mm wire-antenna mod or a low-TX-power setting, and test Wi-Fi with the case closed.",
+        "SuperMini power: the 5V pin is rated 6.0 V max (components101, above), and ti84-ai warns that fresh alkalines exceed 6 V (https://github.com/ivan-grebe/ti84-ai). With alkalines the board runs at or past its absolute rating. NiMH is required, not optional; the recommendation should say this explicitly.",
+        "ESP32-CAM practicalities the verdict misses: (a) no USB on the board. UNO Electro says the programmer (CH340G USB shield or FTDI) is sold separately (seller page above), so buy one or lose time. (b) The 4.5 mm datasheet height is the only vertical figure published anywhere; I found no camera-protrusion or with-header height (search: https://iarduino.ru/lib/78eba891fa500cedb3b7a5641d82ce74.pdf ; https://docs.sunfounder.com/projects/galaxy-rvr/en/v1/hardware/cpn_esp_32_cam.html). If the unit arrives with headers soldered they must be desoldered before any internal fit. Whether UNO Electro's unit has soldered headers is not stated. (c) With the camera in use, the few free GPIOs are shared with the microSD slot and include strapping pins (e.g. GPIO12). Choosing the 2 link-line pins needs care [inference, no source fetched]. (d) The on-board 3.3 V LDO on 4 x NiMH (4.8 V nominal, sagging under Wi-Fi bursts) may brown out [guess, regulator dropout not verified]. None of this changes the verdict, but it adds Sunday risk on top of the firmware port.",
+        "Zone C (AAA bay): removing the AAAs removes the calculator's own main power, not just the ESP32's. The LiPo + boost must also supply the TI-84 rail, so this is more than an ESP32 power change. Also, the 'at least 10.5 mm deep' figure is the cell diameter. The wells are curved troughs with dividers and spring contacts, so a flat 27 x 40.5 or 37 x 37 mm board may get less than 10.5 mm over its whole footprint unless the dividers are cut [inference]. The margins the verdict gives for zone C are optimistic. On the plus side, the battery door is a separate part that can be drilled or swapped, which suits a lens hole (Option 4).",
+        "Camera placement, a missed constraint: the TI-84 Plus slide cover is designed to sit on the BACK while the calculator is in use. A retailer says it goes 'on the back to hold it while the calculator is in use' [official, seller] https://underwooddistributing.com/products/ti-84-plus-ezspot-yellow-slide-cover. Any lens hole drilled in the back cover (Options 1-4, including the Defalt precedent) is blocked when the cover is stowed there, and the rails may also clash with a lens that protrudes. The user must remove the cover to shoot, or the hole must sit outside the area the cover overlaps. Check this on the real calculator before drilling.",
+        "Zone equivalence is still unverified. The iFixit 'TI-84 Plus Disassembly' guide (6 x T6, backup plate on a Phillips #0) does not say whether it shows the standard or the Silver model, and it does not describe the inside of the back cover or give any dimensions https://www.ifixit.com/Guide/TI-84+Plus+Disassembly/117983. Every zone footprint therefore still rests on Silver Edition photo pixels. This does not refute the verdict, but 'likely' for the SuperMini depends on it.",
+        "XIAO S3 Sense reference: 'likely' is defensible because Defalt shows it closing in a standard TI-84 Plus. But that build drilled the case and used a long-flex OV5640, not the stock 15 mm stack, and the board position is unknown. It should read 'proven only with a case modification and a relocated camera'. Note also that the 15 mm assembled height includes the stock camera. The height of the XIAO plus expansion board without the camera is not published, so the claim '15 mm vs a depth of at least 5-6 mm' is not the relevant comparison for the Defalt configuration.",
+        "The Waveshare S3-CAM, Touch-LCD-2-C and S3-ETH verdicts survived. I found no contradicting evidence. The Touch-LCD-2-C identification (title, product image and SKU agree) and the 9.7 mm thickness excluding headers argue against any internal use. The RJ45 height is still NOT FOUND, so the ETH 'no' rests on judgement, as the verdict already says."
+      ],
+      "corrected_verdicts": [
+        "ESP32-C3 SuperMini: keep 'likely' for physical fit in zone A, on either side of the central boss/notch (about 25 x 22 mm of full-width space per side [derived]). Drop the '53 mm along' and '1.5 mm height margin' claims. Add the conditions: headerless, NiMH only (6.0 V max on the 5V pin), and Wi-Fi verified with the case closed (chip-antenna weakness; consider the 31 mm wire mod). Fit is likely; reliable Wi-Fi is uncertain.",
+        "Classic ESP32-CAM: keep 'unlikely' inside without case or power redesign. Zone C requires a LiPo + boost powering BOTH the calculator and the ESP32, plus cutting the well dividers. Add to the buy list a CH340/FTDI programmer (not included), and confirm the headers are unsoldered or desolder them.",
+        "Waveshare S3-CAM-OVxxxx: unchanged, 'unlikely', and no local seller.",
+        "HobbyTronica ARS 58,560 (Touch-LCD-2-C): unchanged, 'no'.",
+        "S3-POE-ETH-CAM kit: unchanged, 'no' (RJ45 height not found; judgement).",
+        "XIAO S3 Sense reference: change to 'proven only with a drilled case and a long-flex camera, position unknown'. It is a template, out of stock.",
+        "All back-cover lens-hole options: add the condition that the slide cover stowed on the back during use blocks the hole. Check where the cover sits, or plan to shoot with the cover removed."
+      ],
+      "overall_confidence": "medium: the verdicts' direction mostly holds and no board verdict flips from fit to no-fit, but several margins are overstated and three practical constraints are missing (SuperMini antenna and 6 V limit, the AAA-bay power redesign also feeding the calculator, and the slide cover blocking a back lens hole). The interior depth is still unmeasured, so a caliper check on the real unit remains decisive."
+    },
+    "ux": {
+      "feasible": "YES. Plan B is feasible with low-to-moderate risk: a TI-84 Plus (monochrome) talks over its 2.5 mm link port to an ESP32-C3 SuperMini, which uses Wi-Fi to reach an LLM API, and the typed question and answer appear on the TI screen.\n\nOther people have already built this exact chain, so we would be repeating known work, not inventing it:\n- ti84-ai: https://github.com/ivan-grebe/ti84-ai (its tutorial video uses a XIAO ESP32-C3)\n- TI-32: https://github.com/chromalock/TI-32 (runs on a XIAO ESP32-C3)\n- Both use upstream ArTICL's CBL2 class: https://github.com/KermMartian/ArTICL\n\nBecause of that, the calculator only needs the built-in TI-BASIC Send( and Get(. It needs no assembly program, no shell and no OS change. One user field report (https://github.com/ivan-grebe/ti84-ai/issues/5, 2026-11-27) got the program install working with direct wiring. That builder's earlier failure was only a missing shared ground.\n\nArTICL is portable. It only uses pinMode/digitalWrite/digitalRead/micros, and each bit is handshaked, with a 100 ms per-phase timeout (official, https://github.com/KermMartian/ArTICL/blob/master/TICL.h). So the single-core C3 running Wi-Fi is not a timing problem.\n\nti84-ai itself says \"This firmware does not run on the C3\", but every blocker is in the camera/PSRAM code. Porting it is a guess of 1-3 hours (untested). Alternatively, add a no-camera C3 entry to our own calcvision firmware.\n\nWhat is still unverified on OUR hardware, all measured on day 1:\n- Idle voltage on tip and ring. Sources say 3.28 V (measured by one user on one unit, https://www.cemetech.net/forum/viewtopic.php?t=9281) versus \"5V (TTL)\" (KermMartian, same thread). The ESP32-C3 absolute maximum is 3.6 V (official, https://documentation.espressif.com/esp32-c3_datasheet_en.html).\n- Link throughput. No published TI-84 Plus/ArTICL figure exists.\n- Whether Input Str1 makes the user type quotes. Sources conflict.\n- The real width of the small Text( font.\n\nText input is uppercase only. The TI-84 Plus has no native lowercase (TI KB 12030, seen only in a search snippet). LLMs read uppercase fine.\n\nOne real software gotcha: stock ArTICL's TIVar::strVarToString8x turns every token outside 0-9 / A-Z / basic punctuation into '?' (official, https://github.com/KermMartian/ArTICL/blob/master/TIVar.cpp). So SIN(, x², √, π and (-) typed with the native keys reach the LLM as '?' unless we decode the raw token bytes ourselves.",
+      "existing_solutions": [
+        "ti84-ai (Ivan Grebe, 2026). Built on a XIAO ESP32S3 Sense inside a TI-84 Plus; the tutorial video uses a XIAO ESP32-C3 with no camera. TI-BASIC prgmTIAI is embedded in the firmware and pushed to the calc when the user runs Send({1}). Unlock real 69420 is sent before every command (official, src/main.cpp). Questions are typed with Input \"MSG:\",Str1. Answers are word-wrapped to 16 chars (official, include/config.h) and shown in 5-line windows of 80 chars. Up to 72 lines are stored (official; 1,152 chars is derived). Scrolling is one line per keypress, and each press is a full link round trip. Replies keep context through previous_response_id. Wi-Fi and the API key are set from a phone through a SoftAP portal. The OpenAI call runs synchronously inside the CBL2 receive callback. Links: https://github.com/ivan-grebe/ti84-ai and https://github.com/ivan-grebe/ti84-ai/blob/main/tools/build_program.py",
+        "TI-32 (ChromaLock, 2024). XIAO ESP32-C3 plus ArTICL. Questions use Prompt/Input Str. Answers come in 100-char pages (official PAGE_SIZE=100, MAXSTRARGLEN=256). Uses the 69420 unlock real. The PCB has 2x MMBF170 level shifters between 3.3 V and 5 V rails (official, KiCad schematic). Links: https://github.com/chromalock/TI-32/blob/main/esp32/esp32.ino and https://github.com/chromalock/TI-32/blob/main/pcb/cheating-calc.kicad_sch",
+        "TI-84-GPT-HACK (a reconstruction of ANDYGPT). Menu( offers ASK / HISTORY / NEW CHAT, with left/right page navigation and chats stored on a server. It has its own token decoder in esp32/ti_tokens.h; some entries look wrong (e.g. 0x80-0x88), so do not copy it blindly. Its README warns that TI math glyphs do not decode cleanly. Link: https://github.com/ChinesePrince07/TI-84-GPT-HACK",
+        "CalcChat SE (Arxhsz). A signed Flash app in C with a custom editor on the graph screen, a 3x5 font giving 24x10 chars, a sticky abc/ABC/123 mode, and a 120-char prompt cap (official, README). The README status table says it has NOT been run on real hardware. Link: https://github.com/Arxhsz/CalcChat/blob/main/calculator-se/README.md",
+        "WIFI-84 (ajcord). An ESP8266 acting as a CBL2 device, with calls passed as token strings in Str variables. It is the earliest precedent for this pattern. Link: https://github.com/ajcord/WIFI-84",
+        "tntren TI-84_ESP32 (Wemos D1 Mini32 plus ArTICL CBL2). Link was not re-fetched in this round.",
+        "Not applicable: CE-only projects (ethanpaschkes/ti84-calcgpt, novano1d/calcGPT), because our units are the non-CE TI-84 Plus."
+      ],
+      "parts_needed": [
+        "Per calculator: 1x ESP32-C3 SuperMini, plus 1 spare. Candy-Ho ARS 6,567 each, 409 in stock on Dec 7 (official, from calcvision docs/purchase-audit-2026-12-07.md, not re-fetched; https://candy-ho.com/producto/placa-desarrollo-esp32-c3-super-mini-wifi-bluetooth/). Board size 22.5x18.0x4.5 mm (guess, from a third-party page: https://components101.com/development-boards/esp32c3-mini-development-board-datasheet-pinout). Measure the boards we actually receive and read the LDO marking: ME6211 (500 mA) or XC6206 (reportedly 200 mA, unverified).",
+        "Link wiring, internal version: 30 AWG kynar wire soldered to the tip, ring and sleeve pads of the calculator's 2.5 mm jack.",
+        "Link wiring, external bench version: a 2.5 mm 3-conductor TRS plug, or a cut genuine TI link cable. A 4-pole aux cable failed for one builder.",
+        "ESP pins on the SuperMini: tip = GPIO4 and ring = GPIO3 (a Cemetech XIAO-C3 build used these: https://www.cemetech.net/forum/viewtopic.php?p=313821), or GPIO3/GPIO10 as TI-32 does. Avoid the strapping pins GPIO2, GPIO8 and GPIO9 (official, https://documentation.espressif.com/esp32-c3_datasheet_en.html). On the SuperMini, GPIO8 is the LED and GPIO9 is the BOOT button.",
+        "Optional: 2x 100 ohm series resistors on tip and ring. 2x 4.7k pull-ups to 3V3 only if edges are slow. The ESP's internal pull-up is 45k typ (official, Espressif datasheet).",
+        "Conditional: a 2-channel bidirectional 5V/3.3V shifter, Candy-Ho ARS 966 (official, from the purchase audit; https://candy-ho.com/producto/modulo-conversor-de-unidades-logicas-2ch-iic-i2c-5v-3-3v/). Use it only if the measured idle voltage is above 3.6 V. That it uses BSS138 parts is unconfirmed until it arrives.",
+        "Power for the demo (recommended): a USB-C power bank and a data cable for the ESP, with GND shared through the link sleeve.",
+        "Power for the internal build: 4x NiMH AAA (about 4.8 V nominal; 4 x 1.2 V per the ti84-ai README). Add a 1N5817 or 1N5819 Schottky diode (anode to battery+, cathode to the 5V pin), a 220-470 uF bulk capacitor and a 100 nF capacitor at the 5V pin. The capacitor values are a guess, not sourced. Four fresh alkalines can exceed 6 V (official, ti84-ai README warning), which is at the ME6211's 6.0 V recommended maximum (official, MicrOne datasheet via search summary: https://wmsc.lcsc.com/wmsc/upload/file/pdf/v2/lcsc/2201121200_MICRONE-Nanjing-Micro-One-Elec-ME6211C25M5G_C2835813.pdf).",
+        "Tools: multimeter (mandatory before connecting any GPIO), Torx T6, fine-tip soldering iron, Kapton tape, heat-shrink.",
+        "Not needed for plan B: any camera board (XIAO Sense, the Waveshare S3 OV5640 boards, ESP32-CAM)."
+      ],
+      "recommended_flow": [
+        "SETUP (once, by us). The ESP firmware holds the tokenized TI-BASIC program, like ti84-ai. Wi-Fi and the API key are entered on a phone through a SoftAP portal (ti84-ai uses TI84AI at 192.168.4.1), so no secret is ever typed on the calculator.",
+        "NORMAL CALCULATOR STAYS UNTOUCHED.\n- The TI OS, keys, math, graphing and programs are not changed.\n- The CBL2 link is always started by the calculator, so the ESP is passive. It only answers a Send( or Get( that a user explicitly runs. Nothing appears on screen and nothing runs unless the user starts it.\n- Firmware rule: on power-up the ESP keeps both lines released (high-Z / INPUT_PULLUP) and drops every command until it gets the unlock code.",
+        "UNLOCK = INSTALL.\n- From the home screen the user types the secret real through the catalog: 2nd CATALOG, Send(, then e.g. {48213}, then ENTER. The value is our choice. ti84-ai and TI-32 both use 69420, so do not reuse it.\n- Only this exact code makes the ESP push prgmAITUTOR to the calculator, using the same hand-rolled RTS/DATA/EOT transfer as ti84-ai.\n- Push it as type 6 (protected, edit-locked; VarProtProg=6 in https://github.com/KermMartian/ArTICL/blob/master/CBL2.h) so it cannot be edited by accident.\n- Any wrong code does nothing (no error, no program), so the calculator behaves as stock.\n- The program re-sends the code as its first Send( on every command, as ti84-ai does. That also protects against stray link traffic.\n- On QUIT the program can optionally delete itself (the ESP just re-pushes it on the next unlock).\n- Per our docs/research.md, keep the name visible and the 'NOT FOR EXAMS' splash. The code controls access; it is not exam concealment (the IB forbids storing questions and requires exam mode).",
+        "RUN. The user presses PRGM, selects AITUTOR and presses ENTER twice. The splash shows 'AI TUTOR / NOT FOR EXAMS'. A single-key getKey menu follows (faster than Menu():\n- 1 = TYPE QUESTION\n- 2 = TEMPLATES\n- 0 = LAST ANSWER\n- CLEAR = QUIT, back to the normal home screen",
+        "TYPE.\n- First a 16-char-wide help screen: 'A-LOCK:2ND ALPHA', 'SPACE: ALPHA 0', 'USE SIN X2 SQRT', 'ENTER = SEND'.\n- Then Input \"Q:\",Str1 on the home screen. The OS gives DEL, INS, arrows and CLEAR editing for free. Text is uppercase only.\n- Encourage native math keys: X^2 SIN(X) is about 5 presses vs about 12 in alpha (derived).\n- Soft cap of about 120 chars, following CalcChat. Firmware accepts up to 4096 bytes, matching ti84-ai's kMaxDataLen.",
+        "TEMPLATES cut typing. One key picks SOLVE / DERIVE / INTEGRATE / EXPLAIN / CHECK MY ANSWER, then the user types only the expression in Str1. The calculator sends a command list such as {3,T,W,H} (T=0 means free text, 1-5 means a template). The ESP expands it into a full English prompt. This is a new command; slot 3 is free in our docs/protocol.md.",
+        "SEND, then WAIT, then poll.\n- The program sends Send({code}), Send(Str1) and Send({3,T,22,9}), then returns at once.\n- The ESP queues the job and runs the LLM in a FreeRTOS task. It does NOT block inside the CBL2 callback the way ti84-ai does.\n- The calculator polls Get(L1) about once per second and gets {10,stage,seconds,0} (BUSY).\n- The WAIT screen shows 'THINKING 3S' and 'CLEAR=CANCEL'.\n- A repeated SEND while busy is ignored, so a double ENTER is harmless.\n- Expected wait: our measured Gemini latency is a 1.8 s median, range 1.4-3.0 s (measured on a laptop with images, not on the ESP; docs/results.md). Link time comes on top and is unmeasured.",
+        "ANSWER PAGING.\n- Draw on the graph screen with small-font Text(. The ESP pre-wraps because Text( does not wrap (http://tibasicdev.wikidot.com/text).\n- Target page: about 22 cols x 9 rows, roughly 2x ti84-ai's 80-char window. 22 cols is derived; verify a worst-case MMMM line on screen. If it overflows, fall back to the home screen at 16x8 with Output(.\n- Header row: 'P 1/3'.\n- Left/right or up/down = previous/next page. One Get({2,P}) + Get(Str1) round trip per PAGE, not per line as in ti84-ai.\n- System prompt: answer first, then short steps; under 400 chars (ti84-ai's target, official config.h), which is about 2 pages; plain ASCII math (^ * / SQRT()); no markdown; uppercase OK.\n- Keys on the answer screen: ENTER = follow-up question with context. 0 = re-show the cached last answer without a new LLM call. GRAPH = plot Y1 if the ESP returned an expression ({4} PLOT). CLEAR = menu.",
+        "INPUT DECODING ON THE ESP. Decode the raw Str1 token bytes with a TI token table (TI-Toolkit tokens sheet, https://github.com/TI-Toolkit/tokens; check its license first) instead of ArTICL strVarToString8x, which emits '?'. Tell the LLM that the input is uppercase TI shorthand.",
+        "ERRORS fit in 16 chars: 'NO WIFI', 'API ERROR', 'LINK ERROR:RERUN', 'NO ANSWER YET'. Retry policy like ti84-ai: a bounded number of polls, then re-send up to 3 attempts, then LINK ERROR.",
+        "DAY-1 BRING-UP ORDER:\n1. Multimeter: idle voltage tip-to-sleeve and ring-to-sleeve on both TIs, with nothing attached.\n2. C3 at the bench on USB, with the ArTICL echo/ControlLED sketch, through a TRS plug.\n3. Send({1}) / Get(Str1) from the home screen.\n4. Measure link bytes/s.\n5. Test whether Input Str1 needs quotes.\n6. Text( worst-case width.\n7. Wi-Fi association at the venue (2.4 GHz; if it fails, try setTxPower 8.5 dBm).\n8. Time 3 sample questions typed by a novice.\n9. Only then solder inside the case."
+      ],
+      "risks": [
+        "Link voltage (highest hardware risk). Sources conflict for the TI-84 Plus: 3.28 V measured by one user (https://www.cemetech.net/forum/viewtopic.php?t=9281) versus '5V (TTL)' per KermMartian in the same thread. The ESP32-C3 absolute maximum is 3.6 V (official). ti84-ai wires directly and it works for users; TI-32 used MOSFET shifters. Derived mitigation: at 5 V through a 10k pull-up, the clamp current is only about 0.17 mA, but that is still out of spec. Measure first; use the shifter if above 3.6 V.",
+        "Power brownout and overvoltage. Wi-Fi TX peaks at 335 mA (official, ESP32-C3 datasheet table 5-7). Fresh alkalines exceed 6 V (ti84-ai README), and fresh-alkaline sag is about 0.2-0.4 V (derived from Energizer E92 150-300 mOhm per cell: https://data.energizer.com/pdfs/e92_ap.pdf). An unknown LDO on cheap SuperMinis (XC6206 at 200 mA) may brown out. For the demo, power the ESP from a USB power bank with shared GND.",
+        "Missing shared ground breaks the link silently. This was the actual failure in ti84-ai issue #5.",
+        "SuperMini Wi-Fi association failures on early revisions. Community workaround is WiFi.setTxPower(WIFI_POWER_8_5dBm) (guess; root cause disputed: https://forum.arduino.cc/t/no-wifi-connect-with-esp32-c3-super-mini/1324046/13). Venue Wi-Fi must be 2.4 GHz, and captive portals will block the ESP. Bring a phone hotspot.",
+        "Link timeout if the LLM call blocks the CBL2 callback (ti84-ai's design). The TI DBus maximum bit time is 2 s (merthsoft guide, https://merthsoft.com/linkguide/hardware.html). Mitigation: queue the job in a worker task and have the calculator poll BUSY. This design is untested on hardware.",
+        "Token decoding. Stock ArTICL turns SIN(, x², √, π and (-) into '?' (TIVar.cpp), so math typed with native keys reaches the LLM garbled unless we decode the bytes ourselves. The TI-Toolkit token sheet license is unverified.",
+        "Typing friction. Input is uppercase only, A-LOCK toggling costs 1-2 presses each switch, and no published TI-84 WPM figure exists (not found). Long questions are slow. Mitigate with templates, native math keys and a soft cap of about 120 chars, then measure on day 1.",
+        "Small-font width is uncertain (4 px vs 6 px for M/W; sources conflict, https://learn.cemetech.net/index.php/TI-BASIC:83smfont). That decides 22 columns vs fewer per page, so a home-screen 16x8 fallback must exist.",
+        "Input Str1 quoting behavior on OS 2.55MP is unverified (sources conflict). If quotes are required, the UX gets worse.",
+        "Normal link use while the ESP is wired internally. Calc-to-calc or TI Connect transfers share the same tip and ring lines; the ESP must stay released and silent until unlocked, or include a physical switch. This is untested.",
+        "Link throughput is unmeasured (calcvision's simulator assumes 1200 B/s, a guess). Page round trips could feel slow; measure on day 1.",
+        "Academic-integrity perception. An unlock code plus an internal ESP could look like an exam-cheating device; TI-32's own schematic is literally named cheating-calc. Keep the visible AITUTOR name and the 'NOT FOR EXAMS' splash, and pitch it as a study tutor, per docs/research.md (IB requires exam mode and forbids stored questions).",
+        "Fitting inside the case is unverified for the SuperMini (22.5x18x4.5 mm is a third-party figure, a guess). No internal free-volume measurement exists for the TI-84 Plus; measure after opening."
+      ]
+    },
+    "raw": {
+      "interior": {
+        "numbers": [
+          {
+            "item": "TI-84 Plus / Silver Edition external size",
+            "value": "7.5 x 3.3 x 0.85 in = 190.5 x 83.8 x 21.6 mm; 7.4 oz (Silver Edition 7.6 oz)",
+            "source_url": "https://en.wikipedia.org/wiki/TI-84_Plus_series",
+            "confidence": "derived",
+            "note": "Inches are from the Wikipedia spec table, converted to mm by me. TI's own product page gives no dimensions."
+          },
+          {
+            "item": "TI knowledge-base size row for TI-84 Plus",
+            "value": "2.1 x 7.5 x 10.5 in, 1.46 lb (HxWxL)",
+            "source_url": "https://education.ti.com/en/customer-support/knowledge-base/ti-83-84-plus-family/general-information/11897",
+            "confidence": "official",
+            "note": "Almost certainly the boxed/package size, not the calculator itself. The same table gives the TI-83 Plus as 1.0 x 3.5 x 7.3 in (25.4 x 88.9 x 185.4 mm), which looks like the bare-unit size of the near-identical predecessor shell."
+          },
+          {
+            "item": "Retailer size for TI-84 Plus",
+            "value": "0.9 x 3.3 x 7.5 in (22.86 x 84.58 x 190.50 mm)",
+            "source_url": "https://www.canadacomputers.com/en/49699/texas-instruments-ti-84-graphics-calculator-84plclm1l1-84plclm1l1.html",
+            "confidence": "official",
+            "note": "Seller listing, quoted from a search snippet; the page itself returned 403. Agrees with Wikipedia to about 1 mm."
+          },
+          {
+            "item": "Back-cover fasteners",
+            "value": "6 x T6 Torx screws, 8.5 mm long; backup-battery cover held by 1 Phillips #00 screw, 15 mm long",
+            "source_url": "https://www.ifixit.com/Guide/TI-84+Plus+Silver+Edition+Motherboard+and+Screen+Replacement/19486",
+            "confidence": "measured",
+            "note": "Lengths as written in the iFixit community guide."
+          },
+          {
+            "item": "Main PCB fasteners and LCD shield",
+            "value": "4 x 5 mm screws hold the motherboard; 2 x 5 mm screws hold the 'silver sheet' shield",
+            "source_url": "https://www.ifixit.com/Guide/TI-84+Plus+Silver+Edition+Motherboard+and+Screen+Replacement/19486",
+            "confidence": "measured"
+          },
+          {
+            "item": "Main batteries",
+            "value": "4 x AAA (IEC R03): 10.5 mm diameter x 44.5 mm long each",
+            "source_url": "https://energy.panasonic.com/na/business/products/dry/models/R03NWC",
+            "confidence": "official",
+            "note": "Cell size from Panasonic. That the TI-84 Plus takes 4 x AAA is confirmed by the TI product page: https://education.ti.com/en/products/calculators/graphing-calculators/ti-84-plus"
+          },
+          {
+            "item": "Backup battery type (correction to the brief)",
+            "value": "SR44SW / 357 / 303 silver-oxide button cell (LR44 accepted), NOT CR1616/CR2032",
+            "source_url": "https://www.ifixit.com/Guide/TI-84+Plus+Silver+Edition+Backup+Battery+Replacement/19372",
+            "confidence": "official",
+            "note": "Wikipedia also lists SR44 for the TI-84 Plus and Silver Edition. CR1616 is the TI-83 Plus backup cell."
+          },
+          {
+            "item": "SR44 / 357 size",
+            "value": "11.6 mm max diameter x ~5.4 mm high",
+            "source_url": "https://files.batteryjunction.com/frontend/files/Energizer-357-Mercury-Free.pdf",
+            "confidence": "official",
+            "note": "The 11.60 mm max diameter is from the Energizer datasheet. The 5.4 mm height comes from a parts listing (https://elcodis.com/parts/7018/357-303HVP.html); retailers disagree on height."
+          },
+          {
+            "item": "Main PCB outline (whole-length board, back side)",
+            "value": "~78 x ~178 mm",
+            "source_url": "https://imgur.com/a/EiM788S",
+            "confidence": "derived",
+            "note": "Estimated from pixels in the wiring photo (i.imgur.com/t1hMD2J.jpeg), scaled to 83.8 mm case width and 190.5 mm length; error about +/-5 mm. No published measurement found."
+          },
+          {
+            "item": "Main PCB thickness",
+            "value": "NOT FOUND",
+            "source_url": "https://www.ifixit.com/Guide/TI-84+Plus+Silver+Edition+Motherboard+and+Screen+Replacement/19486",
+            "confidence": "guess",
+            "note": "No source gives it. Expect roughly 1.0-1.6 mm (guess). The only related figure I found is a builder making a USB-C adapter board 0.6 mm thick (https://www.cemetech.net/forum/viewtopic.php?t=19369)."
+          },
+          {
+            "item": "PCB-to-back-case gap / component heights",
+            "value": "NOT FOUND as a published number",
+            "source_url": "https://www.cemetech.net/forum/viewtopic.php?t=4799",
+            "confidence": "guess",
+            "note": "Cemetech gives only qualitative remarks: the 83+ has 'more room in the back of the case for mods' than the 84+, and a 3.5 mm jack swap has 'enough room' on the 84. Back-side ICs are QFP/TSOP packages, typically 1.2-1.6 mm tall (guess from photo)."
+          },
+          {
+            "item": "Proven fit: TI-32 PCB inside TI-84 Plus SE back cover",
+            "value": "72.0 x 22.0 mm, 1.6 mm FR4, with a 22 x 6 mm notch centred on one long edge; carries XIAO ESP32-C3 (21 x 17.8 mm) + 4 axial resistors (2.5 mm dia) + 2 SOT-23",
+            "source_url": "https://github.com/chromalock/TI-32/blob/main/pcb/cheating-calc.kicad_pcb",
+            "confidence": "measured",
+            "note": "Outline and thickness computed from the KiCad Edge.Cuts and stackup. Hackaday says it 'slots neatly into a space on the calculator rear cover': https://hackaday.com/2024/09/29/internet-connected-ti-84-to-cut-your-academic-career-short/"
+          },
+          {
+            "item": "Implied minimum depth of that rear-cover band",
+            "value": ">= ~5-6 mm",
+            "source_url": "https://github.com/chromalock/TI-32/blob/main/pcb/cheating-calc.kicad_pcb",
+            "confidence": "derived",
+            "note": "1.6 mm PCB + XIAO C3 module (about 3.5-4.5 mm max; one user measured ~4.5 mm, see https://printables.com/model/562613-seeed-studio-xiao-esp32c3/comments). Lower bound only; the real gap may be larger."
+          },
+          {
+            "item": "Free zone A: flat band in back cover just above the battery-door recess",
+            "value": "~76 x ~25 x >=5-6 mm (about 10 cm3 lower bound)",
+            "source_url": "https://hackaday.com/wp-content/uploads/2024/09/TI-32.jpg",
+            "confidence": "derived",
+            "note": "Pixel estimate from the Hackaday photo, scaled by the 72 mm TI-32 board (about 4.0 px/mm). The notch clears a central boss next to the backup-cell holder."
+          },
+          {
+            "item": "Free zone B: ribbed upper back cover (behind LCD/CPU area)",
+            "value": "~75 x ~51 mm footprint; depth unknown (guess 4-7 mm between rib tops/PCB parts)",
+            "source_url": "https://hackaday.com/wp-content/uploads/2024/09/TI-32.jpg",
+            "confidence": "guess",
+            "note": "Footprint is derived from photo pixels; depth is a guess. Has a grid of stiffening ribs. ChromaLock stuck the flat FPC antenna on top of them and ti84-ai says to put the antenna flat on the inside of the back cover. Trimming the ribs could open a pocket, but how deep is unverified."
+          },
+          {
+            "item": "Zone C: main battery compartment (4xAAA wells)",
+            "value": "~46 x ~51 mm footprint, >=10.5 mm deep (about 24 cm3)",
+            "source_url": "https://hackaday.com/wp-content/uploads/2024/09/TI-32.jpg",
+            "confidence": "derived",
+            "note": "Footprint from photo pixels (spring to spring). Depth is at least the AAA diameter (Panasonic 10.5 mm). Largest single volume, but only usable if the AAAs are swapped for a flat LiPo + boost."
+          },
+          {
+            "item": "Zone D: side channels beside battery wells",
+            "value": "~16-17 mm wide x ~75 mm long each, depth unknown (reduced by curved side walls and screw bosses)",
+            "source_url": "https://hackaday.com/wp-content/uploads/2024/09/TI-32.jpg",
+            "confidence": "guess",
+            "note": "Width and length from photo pixels; depth not determinable."
+          },
+          {
+            "item": "Top edge strip (link jack, mini-USB, LCD flex)",
+            "value": "~22 mm band along top edge, occupied",
+            "source_url": "https://imgur.com/a/EiM788S",
+            "confidence": "derived",
+            "note": "From the wiring photo: mini-USB at top-left, 2.5 mm jack at top-right, tape-covered flex between them. No meaningful free volume."
+          },
+          {
+            "item": "Older 83+SE cavity claim (for comparison)",
+            "value": "'about 1.5 cm x 2.5\" x 2.5\"' (~15 x 64 x 64 mm) after removing the battery mount in the back case",
+            "source_url": "https://www.cemetech.net/forum/viewtopic.php?p=212899",
+            "confidence": "guess",
+            "note": "Forum claim about the TI-83+SE, not the TI-84 Plus. Cemetech says the 84+ has less room."
+          },
+          {
+            "item": "XIAO ESP32S3 Sense assembled size",
+            "value": "21 x 17.8 x 15 mm",
+            "source_url": "https://files.seeedstudio.com/wiki/XIAO/Seeed_Studio_XIAO_ESP32-S3_Series_Datasheet-26.11.3.pdf",
+            "confidence": "official",
+            "note": "Taken from the local calcvision docs, which cite this Seeed datasheet. 15 mm is far taller than the >=5-6 mm proven in zone A."
+          },
+          {
+            "item": "ESP32-CAM AI-Thinker board",
+            "value": "27 x 40.5 x 4.5 mm nominal (taller with camera/headers)",
+            "source_url": "https://datasheet.lcsc.com/lcsc/Ai-Thinker-ESP32-CAM-C277946.pdf",
+            "confidence": "official",
+            "note": "Taken from the local calcvision docs (kit_argentina_plan_c.md)."
+          }
+        ],
+        "findings": [
+          "No published interior measurements exist for the TI-84 Plus. I found no CAD shell with interior dimensions (Printables/Thingiverse/STLFinder returned 403, GrabCAD had nothing indexed) and no caliper teardown. Every free-space figure here is either derived from photo pixels or a lower bound from proven builds. Measure the real gap with the calipers in the kit before buying anything for internal fit.",
+          "Correction to the brief: the TI-84 Plus / Silver Edition backup cell is an SR44SW / 357 / 303 button cell (11.6 mm dia), not CR1616/CR2032 (iFixit 19372, Wikipedia). It sits in its own screwed pocket at the top of the main battery bay.",
+          "Case size: about 190.5 x 83.8 x 21.6 mm (Wikipedia, 7.5 x 3.3 x 0.85 in). TI's knowledge-base row for the 84 Plus (2.1 x 7.5 x 10.5 in) is the package size, so don't use it.",
+          "Interior layout from the wiring photo (imgur t1hMD2J) and the Hackaday TI-32 photo. A single main PCB about 78 x 178 mm runs the full length of the front shell. The top ~22 mm band holds the mini-USB (left), the 2.5 mm jack (right) and the LCD flex. Back-side chips (CPU QFP, flash TSOP) sit in the upper half. The lower half behind the keypad is covered by a silver insulating sheet, and the 4xAAA bay sits there in the back cover.",
+          "Proven free space (zone A). ChromaLock's TI-32 board (72.0 x 22.0 x 1.6 mm, 22 x 6 mm notch, XIAO ESP32-C3 on top) sits in a flat transverse band of the back cover, just above the battery-door recess and backup-cell boss. Best estimate of that band: ~76 x 25 mm footprint, at least 5-6 mm deep. Anything up to about 72 x 22 x 5 mm is known to close.",
+          "Largest single volume (zone C): the AAA bay, ~46 x 51 mm footprint and at least 10.5 mm deep (~24 cm3). It is only free if you drop the AAAs for a flat LiPo + boost converter. Note ti84-ai powers the ESP32 straight from the 4 AAAs and recommends NiMH (4.8 V), so removing them changes the power design.",
+          "Zone B: the upper back cover behind the LCD/CPU area is ~75 x 51 mm but full of stiffening ribs; depth is unknown (my guess is 4-7 mm). The antenna is stuck flat here in both ChromaLock's build and the ti84-ai instructions. Trimming the ribs is the most likely route to a pocket for a 27-37 mm-wide camera board, but the depth must be measured first.",
+          "Fit verdict per candidate (inference). XIAO ESP32-C3 or ESP32-C3 SuperMini without camera: fits zone A, as proven by TI-32 and the ti84-ai tutorial video. AI-Thinker ESP32-CAM (27 x 40.5 mm): too wide for the 25 mm band, so it needs zone B rib removal (if ~6-8 mm depth is really there) or zone C. Waveshare S3+OV5640 (~37 x 37 mm, unverified): only zone B after rib trimming, or zone C. Waveshare S3-ETH+PoE: will not fit. XIAO S3 Sense at its 15 mm assembled height exceeds every depth proven here. ti84-ai says it fits but doesn't show how (its tutorial video uses a C3 without a camera), so treat the Sense camera fit as unverified.",
+          "Practical guidance: put the antenna flat on the inside of the back cover (ti84-ai, TI-32). Tap power at the battery +/- pads at the bottom of the PCB and the link signals at the jack pads at the top right."
+        ],
+        "open_questions": [
+          "What is the real PCB-to-back-cover gap in zone A and zone B (rib height)? Measure with calipers: total closed thickness at each zone minus the front-shell-plus-PCB stack.",
+          "What is the main PCB thickness (guess 1.0-1.6 mm) and how tall are its back-side components? Not published anywhere I found.",
+          "What is the exact SKU and size of the HobbyTronica Waveshare ESP32-S3 OV5640 board? The ~37 x 37 mm figure is unverified and decides whether it can go in zone B at all.",
+          "How did ti84-ai builders actually mount the XIAO S3 Sense camera stack (15 mm tall)? No photo or description found. Possibly the camera sat on its flex in a different spot, or a case hole was cut.",
+          "Is the 21.6 mm case thickness (Wikipedia) the thickest point? The front-to-back profile isn't uniform, and there is no official TI drawing.",
+          "Do the TI-84 Plus and the Silver Edition have identical back-cover rib layouts? The Hackaday photo is a Silver Edition and the wiring photo shows a different board revision (GECKO vs SG84VB)."
+        ]
+      },
+      "boards": {
+        "findings": [
+          "HobbyTronica's ARS 58,560 Waveshare item is not the ESP32-S3-CAM-OVxxxx. It is the Waveshare ESP32-S3-Touch-LCD-2-C (Waveshare SKU 29668, HobbyTronica SKU 3092): an ESP32-S3R8 board with a 2-inch IPS touch LCD and an OV5640 included. The listing title, the 'WAVESHARE ... ESP32-S3-Touch-LCD-2-C' product image and the official SKU table all agree. URLs: https://hobbytronica.com.ar/productos/esp32-s3-touch-lcd-2-240x320-imu-6-ejes-camara-ov5640-5mp-wifi-bluetooth-n86d9/ and https://docs.waveshare.com/ESP32-S3-Touch-LCD-2",
+          "Searching HobbyTronica's own store for 'waveshare', 'esp32 cam' and 'camara' finds no ESP32-S3-CAM-OVxxxx. The only Waveshare boards there with an OV5640 are the Touch-LCD-2-C at ARS 58,560 and a SIM7670G 4G board at ARS 132,880. MercadoLibre returned HTTP 403 to every scripted fetch, so HobbyTronica's MercadoLibre listings were not checked.",
+          "Touch-LCD-2-C mechanics, from the official Waveshare drawing: 58.80 x 37.10 mm overall (the glass LCD is the largest part), PCB 48.20 x 35.00 mm, 9.70 mm thick excluding the header pins. The 2.54 mm headers are factory-soldered and stick out further than that; the pin length is not dimensioned. The camera plugs into a 24-pin connector on the back of the PCB. Using it inside a TI-84 would mean removing the LCD, which is laminated to the board, and desoldering the headers. For inside-the-case use it is a poor fit.",
+          "Waveshare ESP32-S3-CAM-OVxxxx: the official drawing confirms a 37.00 x 37.00 mm PCB with corner radius R2.25. Mounting holes are 32.60 mm apart and the USB-C sticks out 2.20 mm past the edge. Total thickness (PCB plus microSD plus camera) is not on the drawing, and I found it nowhere else. The camera uses an onboard '24PIN DVP camera interface'. SKUs: OV5640=33699, OV3660=33700, GC0308=33701, GC2145=33702. No OV2640 SKU is listed. I found no Argentine seller for this board.",
+          "XIAO ESP32S3 Sense: Seeed's official spec is 21 x 17.8 mm for the board alone and 21 x 17.8 x 15 mm with the expansion board. Some retailers write 17.5 mm. Seeed calls the camera 'Detachable'. It sits on its own FPC that plugs into the Sense expansion board, and the expansion board connects to the XIAO through a B2B connector that slides off sideways. Seeed also sells a separate long-FPC OV5640 with heat sinks (SKU 114993115); its photos show a long flex cable but no length is stated.",
+          "The XIAO ESP32S3 Sense is sold locally by InnoMakeBright, which says it is Seeed's official distributor in Argentina. The listing ships the OV3660 camera, priced ARS 54,700 (ARS 46,495 by transfer), and is currently OUT OF STOCK (inventory 0). XIAO ESP32-C3 at the same shop: ARS 19,500, also out of stock. URL: https://www.innomakebright.com.ar/productos/xiao-esp32-s3-sense-camara-ov3660-microfono-tinyml-voz-ia-cfr49/",
+          "XIAO ESP32-C3: officially 21 x 17.8 mm, with a U.FL connector for an external antenna. Seeed publishes no thickness.",
+          "ESP32-C3 SuperMini: the vendor datasheet gives 22.52 x 18.00 mm, single-sided components, and 3.3-6 V input on the 5V pin. Components101 gives 4.5 mm thickness from a single source. There is no camera interface. UNO Electro sells it at ARS 5,644 with 57 in stock (no dimensions on the listing).",
+          "AI-Thinker ESP32-CAM: the datasheet gives 27 x 40.5 x 4.5 mm (±0.2). That 4.5 mm does not include the camera folded on top, the lens, or the pin headers. One MercadoLibre seller (fedjav, from prior repo research) says 27 x 40.5 x 6 mm. Earlier research recorded a HobbyTronica listing saying 15 mm with pins, but the live page no longer shows dimensions, so that figure is unverified. UNO Electro sells the OV2640 version at ARS 23,717 (11 in stock, 4 MB PSRAM). The camera is on a 24-pin 0.5 mm FPC that comes out of its connector, so it can be moved away from the board with a longer-FPC module.",
+          "Waveshare ESP32-S3-ETH: the official drawing gives 72.80 x 21.00 mm. That is the Pico form factor, with the RJ45 and USB-C at one end taking up about 19.87 mm of the length. Height including the RJ45 is not dimensioned. InnoMakeBright sells ESP32-S3-POE-ETH-CAM-KIT (SKU 28772) with an OV5640 for ARS 73,200; the page contradicts itself on stock. CNX's 2024 article said this kit came with an OV2640, while current Argentine listings say OV5640. Too long for inside a TI-84.",
+          "InnoMakeBright also lists the same Waveshare ESP32-S3-Touch-LCD-2-C (SKU 29668) at ARS 54,100 (ARS 45,985 by transfer). The badge says out of stock but the page data says 66 units, so stock is unclear. It quotes 58.8 x 37.1 x 9.7 mm.",
+          "Camera modules on 24-pin 0.5 mm DVP FPC (OV2640, OV3660 and OV5640 all use the same connector) come in several FPC lengths: 21 mm (stock-style), about 25 mm, 40 mm, 50 mm, 60 mm, 75 mm and 80 mm, and 15 cm per AliExpress listings. So the camera can be placed separately on a longer ribbon on the ESP32-CAM, the Waveshare S3-CAM, the Touch-LCD-2 and the S3-ETH. The XIAO Sense uses its own Seeed FPC; Seeed's long OV5640 is the extension option there. Not every OV5640 has autofocus. On an AI-Thinker board, autofocus needs 3.3 V on pin 24 (AF-VCC).",
+          "Camera body sizes: no manufacturer drawing I found gives the OV2640 or OV5640 body (lens-holder) size or lens height. The closest figures are Arducam's OV2640 M0031 at 21 x 12.5 x 5.85 mm overall (including its short FPC; the page returned 403, so this is quoted from search results) and SunFounder's 'just 21mm in length' OV2640. Seeed's OV5640 heat sinks are 7x6x7 mm and 14x14x7 mm. Waveshare's optics table for its OV5640: 1/4 inch sensor, 4.1 mm focal length, F2.8, 68 degree diagonal FOV.",
+          "The ti84-ai repo says only that the XIAO ESP32S3 Sense camera 'plugs into the board's own connector', to be placed 'so it can see out of the case'. It gives no dimensions, lens hole size or FPC length. It runs from 4x NiMH AAA cells (about 4.8 V) into VUSB and warns that fresh alkaline cells can exceed 6 V."
+        ],
+        "numbers": [
+          {
+            "item": "HobbyTronica Waveshare OV5640 board price (= ESP32-S3-Touch-LCD-2-C)",
+            "value": "ARS 58,560 (list ARS 65,990; ARS 46,848 by transfer); stock 61 per page data, though the page also shows 'Sin stock'/'Ultima unidad'",
+            "source_url": "https://hobbytronica.com.ar/productos/esp32-s3-touch-lcd-2-240x320-imu-6-ejes-camara-ov5640-5mp-wifi-bluetooth-n86d9/",
+            "confidence": "official",
+            "note": "Seller listing; product image names ESP32-S3-Touch-LCD-2-C; HobbyTronica SKU 3092"
+          },
+          {
+            "item": "ESP32-S3-Touch-LCD-2-C Waveshare SKU",
+            "value": "29668 (29667 = version without camera)",
+            "source_url": "https://docs.waveshare.com/ESP32-S3-Touch-LCD-2",
+            "confidence": "official"
+          },
+          {
+            "item": "ESP32-S3-Touch-LCD-2 overall outline (LCD)",
+            "value": "58.80 x 37.10 mm",
+            "source_url": "https://docs.waveshare.com/assets/images/ESP32-S3-Touch-LCD-2-details-size-278bc3bf787fd611bc1c00415ceca7c9.webp",
+            "confidence": "official",
+            "note": "Read from the official dimension drawing"
+          },
+          {
+            "item": "ESP32-S3-Touch-LCD-2 PCB",
+            "value": "48.20 x 35.00 mm (holes 42.20 x 29.00 mm apart)",
+            "source_url": "https://docs.waveshare.com/assets/images/ESP32-S3-Touch-LCD-2-details-size-278bc3bf787fd611bc1c00415ceca7c9.webp",
+            "confidence": "official"
+          },
+          {
+            "item": "ESP32-S3-Touch-LCD-2 thickness",
+            "value": "9.70 mm total excluding header pins (7.20 mm dimension also shown; header pin length not dimensioned)",
+            "source_url": "https://docs.waveshare.com/assets/images/ESP32-S3-Touch-LCD-2-details-size-278bc3bf787fd611bc1c00415ceca7c9.webp",
+            "confidence": "official"
+          },
+          {
+            "item": "Waveshare ESP32-S3-CAM-OVxxxx PCB",
+            "value": "37.00 x 37.00 mm, corner R2.25, holes 32.60 x 32.60 mm apart",
+            "source_url": "https://docs.waveshare.net/assets/images/ESP32-S3-CAM-OVxxxx-details-size-c752c013bb4256da6dcaa421676cd6b6.webp",
+            "confidence": "official",
+            "note": "Official dimension drawing linked from https://docs.waveshare.com/ESP32-S3-CAM-OVxxxx"
+          },
+          {
+            "item": "Waveshare ESP32-S3-CAM-OVxxxx USB-C overhang",
+            "value": "2.20 mm beyond the PCB edge",
+            "source_url": "https://docs.waveshare.net/assets/images/ESP32-S3-CAM-OVxxxx-details-size-c752c013bb4256da6dcaa421676cd6b6.webp",
+            "confidence": "official"
+          },
+          {
+            "item": "Waveshare ESP32-S3-CAM-OVxxxx length including USB-C",
+            "value": "39.2 mm (37.00 + 2.20)",
+            "source_url": "https://docs.waveshare.net/assets/images/ESP32-S3-CAM-OVxxxx-details-size-c752c013bb4256da6dcaa421676cd6b6.webp",
+            "confidence": "derived"
+          },
+          {
+            "item": "Waveshare ESP32-S3-CAM-OVxxxx total height with camera",
+            "value": "NOT FOUND",
+            "source_url": "https://docs.waveshare.com/ESP32-S3-CAM-OVxxxx",
+            "confidence": "guess",
+            "note": "Not on the drawing or doc page"
+          },
+          {
+            "item": "Waveshare ESP32-S3-CAM-OVxxxx SKUs",
+            "value": "OV5640 33699; OV3660 33700; GC0308 33701; GC2145 33702",
+            "source_url": "https://docs.waveshare.com/ESP32-S3-CAM-OVxxxx",
+            "confidence": "official"
+          },
+          {
+            "item": "Waveshare S3-CAM OV5640 optics",
+            "value": "1/4 inch, focal length 4.1 mm, F2.8, FOV D68/H55/V42 deg",
+            "source_url": "https://docs.waveshare.com/ESP32-S3-CAM-OVxxxx",
+            "confidence": "official"
+          },
+          {
+            "item": "XIAO ESP32S3 Sense with expansion board",
+            "value": "21 x 17.8 x 15 mm (board alone 21 x 17.8 mm)",
+            "source_url": "https://www.seeedstudio.com/XIAO-ESP32S3-Sense-p-5639.html",
+            "confidence": "official",
+            "note": "Also on https://wiki.seeedstudio.com/xiao_esp32s3_getting_started/ ; some retailers list 21 x 17.5 x 15 mm"
+          },
+          {
+            "item": "XIAO ESP32S3 Sense local price (InnoMakeBright)",
+            "value": "ARS 54,700 (ARS 46,495 by transfer), OUT OF STOCK, ships with OV3660",
+            "source_url": "https://www.innomakebright.com.ar/productos/xiao-esp32-s3-sense-camara-ov3660-microfono-tinyml-voz-ia-cfr49/",
+            "confidence": "official"
+          },
+          {
+            "item": "Seeed long OV5640 camera for XIAO (SKU 114993115) heat sinks",
+            "value": "7x6x7 mm and 14x14x7 mm; FPC length not stated",
+            "source_url": "https://www.seeedstudio.com/OV5640-Camera-for-XIAO-ESP32S3-Sense-With-Heat-Sink-p-5739.html",
+            "confidence": "official"
+          },
+          {
+            "item": "XIAO ESP32-C3",
+            "value": "21 x 17.8 mm; thickness NOT FOUND",
+            "source_url": "https://wiki.seeedstudio.com/XIAO_ESP32C3_Getting_Started/",
+            "confidence": "official"
+          },
+          {
+            "item": "XIAO ESP32-C3 local price (InnoMakeBright)",
+            "value": "ARS 19,500, out of stock",
+            "source_url": "https://www.innomakebright.com.ar/productos/seeedstudio-xiao-esp32-c3-160mhz-wifi-ble-arduino-compatible-1wljv/",
+            "confidence": "official"
+          },
+          {
+            "item": "ESP32-C3 SuperMini footprint",
+            "value": "22.52 x 18.00 mm",
+            "source_url": "https://www.th3dstudio.com/wp-content/uploads/2024/05/ESP32-C3-SuperMini-datasheet.pdf",
+            "confidence": "official",
+            "note": "Vendor datasheet; the SuperMini Plus v2 has the same footprint per https://mischianti.org/esp32-c3-supermini-plus-v2-high-resolution-pinout-datasheet-and-specs/"
+          },
+          {
+            "item": "ESP32-C3 SuperMini thickness",
+            "value": "4.5 mm (22.5 x 18.0 x 4.5)",
+            "source_url": "https://components101.com/node/3188",
+            "confidence": "guess",
+            "note": "Single secondary source, not confirmed elsewhere"
+          },
+          {
+            "item": "ESP32-C3 SuperMini price UNO Electro",
+            "value": "ARS 5,644, 57 in stock",
+            "source_url": "https://www.unoelectro.com.ar/productos/placa-de-desarrollo-esp32-c3-super-mini-usb-c-1ulhi/",
+            "confidence": "official"
+          },
+          {
+            "item": "AI-Thinker ESP32-CAM module",
+            "value": "27 x 40.5 x 4.5 mm (±0.2)",
+            "source_url": "https://datasheet.lcsc.com/lcsc/Ai-Thinker-ESP32-CAM-C277946.pdf",
+            "confidence": "official",
+            "note": "Excludes the folded camera, lens and headers"
+          },
+          {
+            "item": "ESP32-CAM seller height (fedjav MercadoLibre)",
+            "value": "27 x 40.5 x 6 mm",
+            "source_url": "https://www.mercadolibre.com.ar/esp32-cam-camara-wifi-bt-arduino-ov2640-2mp-cam-mb-usb/p/MLA2075690332",
+            "confidence": "guess",
+            "note": "Seller claim taken from prior repo research (docs/kit_argentina_plan_c.md); not re-fetched (MercadoLibre returns 403)"
+          },
+          {
+            "item": "ESP32-CAM OV2640 price UNO Electro",
+            "value": "ARS 23,717, 11 in stock, 4 MB PSRAM",
+            "source_url": "https://www.unoelectro.com.ar/productos/esp32-cam-camara-modulo-wifi-bt-arduino-ov2640-unoelectro/",
+            "confidence": "official"
+          },
+          {
+            "item": "Waveshare ESP32-S3-ETH board",
+            "value": "72.80 x 21.00 mm; RJ45/USB end section 19.87 mm; height NOT FOUND",
+            "source_url": "https://docs.waveshare.net/assets/images/ESP32-S3-ETH-details-size-e17a2432fc60e98e2ed27afcdbea08cc.webp",
+            "confidence": "official",
+            "note": "SKUs on https://docs.waveshare.com/ESP32-S3-ETH : POE-ETH-CAM-KIT = 28772"
+          },
+          {
+            "item": "ESP32-S3-POE-ETH-CAM-KIT (OV5640) price InnoMakeBright",
+            "value": "ARS 73,200 (ARS 62,220 by transfer); stock contradictory (2 in data, 'Sin stock' badge)",
+            "source_url": "https://www.innomakebright.com.ar/productos/kit-esp32-s3-ethernet-poe-camara-5mpx-ov5640-sd-usbc-186f6/",
+            "confidence": "official"
+          },
+          {
+            "item": "ESP32-S3-Touch-LCD-2-C price InnoMakeBright",
+            "value": "ARS 54,100 (ARS 45,985 by transfer); stock contradictory (66 in data, 'Sin stock' badge)",
+            "source_url": "https://www.innomakebright.com.ar/productos/kit-esp32-s3-lcd-2-ips-tactil-con-camara-ov5640-wifi-ble-1b9jt/",
+            "confidence": "official"
+          },
+          {
+            "item": "OV2640 module (Arducam M0031) overall size",
+            "value": "21 x 12.5 x 5.85 mm incl. short FPC",
+            "source_url": "https://www.arducam.com/product/arducam-ov2640-camera-module-2mp-mini-ccm-compact-camera-modules-compatible-with-arduino_m0031esp32-esp8266-development-board-with-dvp-24-pin-interface_/",
+            "confidence": "guess",
+            "note": "Page returned 403; figure taken from search-result snippet"
+          },
+          {
+            "item": "OV2640 module length",
+            "value": "21 mm",
+            "source_url": "https://docs.sunfounder.com/projects/esp-cam-kit/en/latest/component_camera.html",
+            "confidence": "official",
+            "note": "SunFounder kit documentation"
+          },
+          {
+            "item": "OV2640 FPC, standard-style",
+            "value": "21 mm, 24-pin 0.5 mm",
+            "source_url": "https://qualityrcparts.com/product/ov2640-noir-night-vision-camera-module-850nm-160-degree-24-pin-dvp-esp32-cam/",
+            "confidence": "official",
+            "note": "Seller spec"
+          },
+          {
+            "item": "OV2640 FPC, long variant",
+            "value": "75 mm, 24-pin 0.5 mm ('OV2640-75MM' printed on the cable)",
+            "source_url": "https://probots.co.in/ov2640-120-degree-wide-angle-lens-2mp-camera-module-24pin-75mm.html",
+            "confidence": "official",
+            "note": "Seller spec"
+          },
+          {
+            "item": "OV2640 FPC, 4 cm variant",
+            "value": "40 mm",
+            "source_url": "https://www.amazon.com/Taidacent-OV2640-Megapixel-Interface-Breakout/dp/B08FJB4DJP",
+            "confidence": "guess",
+            "note": "From search snippet; page not parsed"
+          },
+          {
+            "item": "OV5640 24-pin FPC, short variant",
+            "value": "21 mm wire length",
+            "source_url": "https://himalayansolution.com/product/ov5640-camera-module-720-vision-autofocus",
+            "confidence": "official",
+            "note": "Seller spec"
+          },
+          {
+            "item": "OV5640 24-pin FPC, long variants",
+            "value": "50 mm / 60 mm / 80 mm listings exist",
+            "source_url": "https://www.aliexpress.us/item/3256804502948098.html",
+            "confidence": "guess",
+            "note": "60 mm per this AliExpress title; 50 mm per https://www.amazon.com/Adjustable-Electronic-Component-Precision-Performance/dp/B0F24ND2YB ; from search snippets only"
+          },
+          {
+            "item": "OV2640/OV5640 lens-holder body size and lens height",
+            "value": "NOT FOUND",
+            "source_url": "https://www.espboards.dev/blog/esp32-camera-modules-compared/",
+            "confidence": "guess",
+            "note": "No manufacturer drawing found; measure with calipers on arrival"
+          },
+          {
+            "item": "OV5640 current draw",
+            "value": "about 140 mA active, plus the AF motor",
+            "source_url": "https://www.espboards.dev/blog/esp32-camera-modules-compared/",
+            "confidence": "guess",
+            "note": "Secondary blog"
+          }
+        ],
+        "open_questions": [
+          "Waveshare ESP32-S3-CAM-OVxxxx: total thickness with the camera mounted, and the length of the FPC on the bundled camera. Not on the drawing; needs calipers or a Waveshare support ticket. No Argentine seller found.",
+          "FPC length of the OV5640 bundled with the Touch-LCD-2-C. The photos show only the empty 24-pin connector on the back.",
+          "Body size and lens height of the OV2640/OV5640 modules. No official drawing found; measure the parts on arrival.",
+          "XIAO ESP32-C3 thickness and the stock XIAO Sense camera FPC length: Seeed publishes neither (DXF/3D models exist at files.seeedstudio.com and could be measured in CAD).",
+          "Height of the ESP32-S3-ETH including the RJ45 jack is not dimensioned.",
+          "MercadoLibre AR returned HTTP 403 to every scripted fetch. HobbyTronica's MercadoLibre listings, other MercadoLibre S3-camera listings and Electrocomponentes were not checked; check them by hand in a browser.",
+          "Stock status at InnoMakeBright (Touch-LCD-2-C, S3-POE-ETH kit) contradicts itself between the page badge and the structured data. The XIAO Sense and XIAO C3 there are out of stock. Confirm stock by phone or WhatsApp before counting on either."
+        ]
+      },
+      "precedents": {
+        "numbers": [
+          {
+            "item": "TI-32 (ChromaLock) custom PCB size, which carries the XIAO ESP32-C3, 2 MOSFETs and 4 resistors",
+            "value": "about 72.4 x 22.4 mm, 1.6 mm thick, 2 layers",
+            "source_url": "https://thellamainator.github.io/TI84-AI-Mod/ordering-the-pcb",
+            "confidence": "official",
+            "note": "Board spec from the PCB order page. It is not a measurement of the cavity. The calcvision notes independently derived about 72 x 22 mm from the KiCad Edge.Cuts: https://github.com/chromalock/TI-32/blob/main/pcb/cheating-calc.kicad_pcb"
+          },
+          {
+            "item": "Seeed XIAO ESP32-C3 footprint, the board in TI-32, Bug's tutorial and Cemetech t=20795",
+            "value": "21 x 17.8 mm",
+            "source_url": "https://wiki.seeedstudio.com/XIAO_ESP32C3_Getting_Started/",
+            "confidence": "official",
+            "note": "Seeed does not publish a height for it"
+          },
+          {
+            "item": "Seeed XIAO ESP32S3 Sense assembled size, including the camera board",
+            "value": "21 x 17.8 x 15 mm",
+            "source_url": "https://files.seeedstudio.com/wiki/XIAO/Seeed_Studio_XIAO_ESP32-S3_Series_Datasheet-26.11.3.pdf",
+            "confidence": "official",
+            "note": "Taken from the calcvision docs/hardware_kit.md, which cites this datasheet. I did not re-read the datasheet in this pass."
+          },
+          {
+            "item": "ChromaLock 'I Made The Ultimate Cheating Device' upload date / views / length",
+            "value": "2024-09-14 / 3,065,957 views / 579 s",
+            "source_url": "https://www.youtube.com/watch?v=Bicjxl4EcJg",
+            "confidence": "measured",
+            "note": "Pulled with yt-dlp via agent-reach on 2026-12-07"
+          },
+          {
+            "item": "Bug 'How To Install ChatGPT On Your Calculator (Full Tutorial)' date / views / length",
+            "value": "2025-12-11 (PT) / about 4.12 M views / 1491 s; chapter 'Soldering the ESP32' runs from 667 s to 1051 s",
+            "source_url": "https://www.youtube.com/watch?v=7V_rGwuT2pE",
+            "confidence": "measured",
+            "note": "From the page player data on 2026-12-07"
+          },
+          {
+            "item": "Defalt short 'This Calculator Has a Hidden Camera + AI' date / views / length",
+            "value": "2026-10-26 / 2,228 views / 179 s",
+            "source_url": "https://www.youtube.com/watch?v=i51ieVU2Ers",
+            "confidence": "measured",
+            "note": "The description lists the parts: TI-84 Plus (non-CE), XIAO ESP32-S3 Sense, OV5640 5MP autofocus camera, firmware from ivan-grebe/ti84-ai"
+          },
+          {
+            "item": "ChromaLock's added pull-ups on the link lines (hand-wired prototype)",
+            "value": "1 kOhm",
+            "source_url": "https://www.youtube.com/watch?v=Bicjxl4EcJg",
+            "confidence": "official",
+            "note": "From the video transcript: 'the pull-up resistors for the level shifter were too weak and I had to include my own 1K resistors'"
+          },
+          {
+            "item": "Supply voltage on ti84-ai: 4 NiMH AAA vs fresh alkaline",
+            "value": "about 4.8 V (NiMH) vs 'over 6V' (fresh alkaline), fed directly to the XIAO VUSB pin",
+            "source_url": "https://github.com/ivan-grebe/ti84-ai",
+            "confidence": "official",
+            "note": "README claim. Issue #4 says no diode was used: https://github.com/ivan-grebe/ti84-ai/issues/4"
+          },
+          {
+            "item": "Waveshare ESP32-S3-CAM-OVxxxx board outline (our candidate 1, SKU 33699 for the OV5640 version)",
+            "value": "37.00 x 37.00 mm; mounting holes 32.60 x 32.60 mm, R2.25; USB-C sticks out 2.20 mm; height not given",
+            "source_url": "https://docs.waveshare.com/ESP32-S3-CAM-OVxxxx",
+            "confidence": "official",
+            "note": "Read from the dimension drawing image on the wiki (assets/images/ESP32-S3-CAM-OVxxxx-details-size-*.webp). The board has an MX1.25 3.7 V LiPo connector and a 24-pin DVP camera connector."
+          },
+          {
+            "item": "Waveshare ESP32-S3-ETH board size (candidate 4)",
+            "value": "72.8 x 21 mm (plus RJ45 jack)",
+            "source_url": "https://www.cnx-software.com/2024/10/28/waveshare-esp32-s3-eth-board-provides-ethernet-and-camera-connectors-supports-raspberry-pi-pico-hats/",
+            "confidence": "official",
+            "note": "Its outline is close to the TI-32 PCB, but the RJ45 jack height almost certainly rules it out. That last part is my judgement; I found no RJ45 height."
+          },
+          {
+            "item": "ESP32-C3 SuperMini size (candidate 2)",
+            "value": "22.52 x 18 mm (one source gives 22.5 x 18.0 x 4.5 mm)",
+            "source_url": "https://www.espboards.dev/blog/esp32-super-mini-comparison/",
+            "confidence": "official",
+            "note": "Third-party spec pages, not a manufacturer datasheet. The 4.5 mm height is from https://components101.com/development-boards/esp32c3-mini-development-board-datasheet-pinout"
+          },
+          {
+            "item": "Classic ESP32-CAM AI-Thinker size (candidate 3)",
+            "value": "27 x 40.5 x 4.5 mm nominal",
+            "source_url": "https://datasheet.lcsc.com/lcsc/Ai-Thinker-ESP32-CAM-C277946.pdf",
+            "confidence": "official",
+            "note": "Taken from calcvision docs/kit_argentina_plan_c.md. I did not re-read the datasheet in this pass."
+          },
+          {
+            "item": "Width margin between candidates and the only proven-closed slot (TI-32 strip, 22.4 mm board width)",
+            "value": "Waveshare S3-CAM 37 mm is 14.6 mm wider; ESP32-CAM 27 mm is 4.6 mm wider; C3 SuperMini 18 mm is 4.4 mm narrower",
+            "source_url": "https://thellamainator.github.io/TI84-AI-Mod/ordering-the-pcb",
+            "confidence": "derived",
+            "note": "Simple subtraction from the published board sizes. 22.4 mm is the PCB width, NOT the measured cavity width. The real usable width of that strip is unknown."
+          },
+          {
+            "item": "Free height inside the TI-84 Plus back case or above the logic board",
+            "value": "not found",
+            "source_url": "https://thellamainator.github.io/TI84-AI-Mod/wiring",
+            "confidence": "guess",
+            "note": "No precedent publishes a clearance or cavity measurement. The page gives no dimensions."
+          }
+        ],
+        "findings": [
+          "No precedent publishes a cavity or clearance measurement for a non-CE TI-84 Plus or TI-83 Plus. Everything below comes from photos, a transcript and README text. The only proven parts are footprints in the plane of the board, never height.",
+          "PRECEDENT 1: ChromaLock TI-32 (Sep 2024). This is the strongest proof that a board fits with the case closed. Board: XIAO ESP32-C3 soldered onto a custom 72.4 x 22.4 x 1.6 mm PCB with 2 MOSFET level shifters and 4 through-hole resistors. Location: inside the BACK case, in the full-width strip just above the 4xAAA battery compartment. The PCB has a notch that clears the backup-battery pocket, and the Wi-Fi antenna sticker sits on the upper inside of the back cover. Transcript: 'all the components fit conveniently in this little area of the calculator's back plate. Power will be provided via the battery terminals here, and the pads for the link port are conveniently exposed on the PCB.' He shows the closed calculator: 'there's no way to tell if this mod is installed just through visual inspection'. No case cut is mentioned. A camera app was only teased; I found no follow-up camera video. Sources: https://www.youtube.com/watch?v=Bicjxl4EcJg ; https://github.com/chromalock/TI-32 ; https://raw.githubusercontent.com/chromalock/TI-32/main/pcb/built.png ; https://hackaday.com/2024/09/29/internet-connected-ti-84-to-cut-your-academic-career-short/ (Hackaday: 'slots neatly into a space on the calculator rear cover', wires 'soldered directly to the pads of the 2.5 mm jack, and to the battery connections'). Model: TI-84 Plus Silver Edition.",
+          "PRECEDENT 2: TheLlamainator TI84-AI-Mod (fork of TI-32). Same TI-32 V0.1 PCB in the same spot: 'The mod board sits in the back case, above the battery compartment' with the USB-C toward the edge. It is NOT screwed down; the wires and two bottom pads are held with tape. 5V and GND go to two pads at the bottom edge of the logic board, TIP and RING to the link-jack pads at the top. Case mods: the backup battery is removed (clears RAM), an internal metal sheet is removed (the step is still marked TODO), and the plastic around one stuck screw was melted with a soldering iron ('leaves the case a little damaged'). The page claims an S3 Sense, but its finished-mod photo shows a C3-marked XIAO on the TI-32 PCB, so a closed S3 Sense with camera is NOT shown. Sources: https://thellamainator.github.io/TI84-AI-Mod/wiring ; https://raw.githubusercontent.com/TheLlamainator/TI84-AI-Mod/main/docs/public/img/finished-mod.png ; https://thellamainator.github.io/TI84-AI-Mod/ordering-the-pcb",
+          "PRECEDENT 3: Bug, 'How To Install ChatGPT On Your Calculator (Full Tutorial)' (Dec 2025, about 4.1M views). This is the video ti84-ai tells builders to follow. Board: bare XIAO ESP32-C3, no PCB and no level shifter on the diagram. Model: TI-84 Plus Silver Edition. Wiring diagram: D0 to the link-jack pad, D2 to the other jack pad, D1 to a middle logic-board pad, VUSB to the battery '+' pad at the bottom, GND to a lower-left pad. The diagram draws the XIAO outside the case, so it does not show placement. Low-res storyboard frames (320x180) from the soldering chapter seem to show the XIAO lying flat on the LOGIC BOARD (left side, above the white battery-contact shield) before the back is refitted and the calculator boots. This is my reading of tiny frames, so treat it as plausible, not confirmed. No case cut is visible. Power comes straight from the AAA pack. Sources: https://www.youtube.com/watch?v=7V_rGwuT2pE ; https://imgur.com/a/EiM788S (image https://i.imgur.com/t1hMD2J.jpeg) ; storyboard https://i.ytimg.com/sb/7V_rGwuT2pE/storyboard3_L3/M11.jpg (signed URL from the player data).",
+          "PRECEDENT 4: Defalt short 'This Calculator Has a Hidden Camera + AI' (26 Oct 2026). This is the ONLY camera-inside precedent I found for a monochrome TI-84 Plus, and it uses a black standard TI-84 Plus like ours. Parts: XIAO ESP32-S3 Sense plus an OV5640 5MP autofocus camera on a long orange flex (not the short stock Sense camera), running ivan-grebe/ti84-ai. Storyboard captions read 'Solder to the mainboard', 'Route it all inside ... the gap behind ...', 'Camera behind a tiny hole', 'And the camera drilled in the back'. The closing frames show a small round lens hole in the back cover. My guess from the low-res frames is that the hole is in the upper ribbed area of the back, but that position is NOT confirmed. Power is ground plus a battery pad on the logic board. The author also reports '2 ESP32 pins got fried by higher voltage', fixed with 'new pins + 1k resistors', and that the 'Calculator got super slow' for a while. CASE WAS MODIFIED (drilled hole). The board position, hole diameter and hole position are not published. Sources: https://www.youtube.com/watch?v=i51ieVU2Ers (description and storyboard https://i.ytimg.com/sb/i51ieVU2Ers/storyboard3_L2/M6.jpg via player data).",
+          "PRECEDENT 5: ivan-grebe/ti84-ai, our reference. The README claims an 'internal Seeed Studio XIAO ESP32S3 Sense and OV5640 camera', but it has no photo of the build and gives no location: 'You just need to place it so it can see out of the case.' The antenna goes 'flat to the inside of the back cover'. Power is 4 NiMH AAA cells to VUSB with no diode (issue #4). The author says he no longer has the calculator and cannot describe his soldering (issues #3 and #4). The current wiring follows Bug's video and was added on the 'video-wiring' branch in Nov 2026, after he no longer had the calculator; the README had called that branch untested until the disclaimer was removed on 2026-11-27. In git history (commit 17b90bd, 2026-11-16) a removed README line advised: 'Point the lens at the back cover and cut or drill a small hole there so it can see through' and 'The S3 Sense is thicker than the C3 in the video because of the camera board. Find a spot where it fits without the back cover pressing on it.' That is advice, not a documented build. Sources: https://github.com/ivan-grebe/ti84-ai ; https://github.com/ivan-grebe/ti84-ai/issues/3 ; https://github.com/ivan-grebe/ti84-ai/issues/4 ; https://github.com/ivan-grebe/ti84-ai/issues/5 (another builder got it working with Bug's wiring and NiMH cells; the earlier failure looked like a missing shared ground).",
+          "Forks dotkaio/ti84-ai, alex931d/ti84-ai, spacepeanut1/ti84-ai-updated, racconthatyoulove/ti84-ai-with-camera and others: none adds placement, photos or case details. dotkaio adds a CE/USB path. Sources: https://github.com/dotkaio/ti84-ai ; https://github.com/alex931d/ti84-ai ; https://github.com/spacepeanut1/ti84-ai-updated",
+          "OTHER NON-CE ESP32 BUILDS WITHOUT PLACEMENT EVIDENCE: (a) Cemetech t=20795 (Jan 2026). A XIAO ESP32-C3 lies flat on the logic board (left-middle, above the battery shield), wired to the TIP/RING pads and fed by USB-C in the photo. It is a bench state; closure is not shown. The builder reports a slow keypad, and Tari suggests a link line held LOW. https://www.cemetech.net/forum/viewtopic.php?start=0&t=20795 ; https://i.imgur.com/U4bWvHI.jpeg. (b) Cemetech p=316551, 'Wireless messaging system for TI-84+ using the ESP32-C3' (Apr 2026): no placement, photos or power info. https://www.cemetech.net/forum/viewtopic.php?p=316551. (c) tntren/TI-84_ESP32: Wemos D1 Mini32 'wired internally to the calculator's link port', no photos or location. https://github.com/tntren/TI-84_ESP32. (d) Cemetech t=18965 (Jan 2023): a plan to fit an Adafruit QT Py ESP32-C3 'with minimal to no modifications' on the 6 V pack; no finished build. https://www.cemetech.net/forum/viewtopic.php?t=18965&start=0. (e) andypandy/ChinesePrince07 TI-84-GPT-HACK is a TI-32 clone with the same PCB image: https://www.andypandy.org/projects/ti-84-gpt-hack/",
+          "HISTORICAL/CLAIMS ONLY: In 2014 KermMartian (Christopher Mitchell) commented that the TI-83 Plus/SE has 'plenty of space in the back for a Spark Core and a Li-Poly battery'. That is a claim, not a build: https://hackaday.com/2014/10/07/internet-connected-ti-84. ArTICam (Game Boy camera) is EXTERNAL via an Arduino, and Kerm declined to make a case with a camera spot: https://cemetech.net/forum/viewtopic.php?p=226494 ; https://cemetech.net/projects/item.php?id=54",
+          "NOT APPLICABLE (CE or gutted shells): CE-AI and DojoCalc are TI-84 Plus CE. CE-AI sands the shell behind the screen and above the battery; DojoCalc puts the lens in the battery screw-hole area as a marketing claim. Neither has the 2.5 mm port or our case. Hackulator (TI-83 shell with Pi Zero) and pjschinske/TI83x replace the internals entirely. Sources: https://github.com/DiabeticCamel/Ce-AI ; https://dojocalc.com/ ; https://hackaday.io/project/161183-hackulator ; https://github.com/pjschinske/TI83x",
+          "WHERE BOARDS GO: There are two zones with evidence. (1) BACK-CASE strip directly above the AAA compartment, around the backup-battery pocket. This is proven closed with a 72.4 x 22.4 mm PCB plus a XIAO C3 on top (TI-32, Llamainator), with the antenna on the inside of the back cover above it. (2) Flat on the logic board's left side above the battery-contact shield. This is shown for a bare XIAO C3 (Bug's storyboard, plausible; Cemetech bench photo). Camera: the only precedent (Defalt) moves the OV5640 on a long flex to a hole DRILLED in the back cover. No precedent leaves the camera on the stock Sense stack.",
+          "CONCLUSION, PROVEN TO FIT: a 21 x 17.8 mm XIAO ESP32-C3 alone, or on a 72.4 x 22.4 x 1.6 mm carrier, in the back-case strip above the batteries with the case closed and uncut. That is TI-32 on a Silver Edition and by extension our standard TI-84 Plus, whose back looks the same in the Llamainator photo; this equivalence is unverified. A XIAO S3 Sense with a flex-relocated OV5640 fits in a standard black TI-84 Plus, with a drilled lens hole and an unpublished board position (Defalt). Nothing larger than about 22.4 mm in the narrow dimension is proven inside a non-CE TI-84/83 Plus. NOT PROVEN: the Waveshare ESP32-S3-CAM (37 x 37 mm, official drawing), the ESP32-CAM AI-Thinker (27 x 40.5 mm) and the ESP32-S3-ETH (72.8 x 21 mm plus RJ45). I found zero precedents for any of them inside these calculators. The C3 SuperMini (22.52 x 18 mm) is close to the proven XIAO C3 footprint, but no precedent uses it."
+        ],
+        "open_questions": [
+          "Free height (mm) between the logic board and the back case in the above-battery strip, and between the logic board and the back elsewhere. No source publishes it, so measure our unit with calipers before buying. This decides whether a 15 mm Sense stack or a 37 mm Waveshare board can close.",
+          "Exact position and diameter of Defalt's drilled lens hole and where the S3 Sense board sits. YouTube captions and search were rate-limited (HTTP 429) or blocked, so I only had 101x180 storyboard frames. Retry `agent-reach youtube subtitle i51ieVU2Ers` after the rate limit clears, or watch around 1:50-2:05.",
+          "Where the XIAO C3 ends up in Bug's video before closing. The storyboard suggests on the logic board (left side), but at 320x180. Watch the 'Soldering the ESP32' chapter (11:07-17:31) to confirm.",
+          "Reddit r/ti84hacks thread 'ChatGPT w camera on TI84' (id 1ljk5ya) and r/esp32 1xv8ooc could not be read: reddit.com was blocked with HTTP 403 and fetch was refused. Their placement details are unknown.",
+          "Whether the standard (non-Silver) TI-84 Plus back case has the same above-battery strip as the Silver Edition used by TI-32. Bug's wiring photo is a 'GECKO' board in a grey Silver-style case, and the Llamainator photo shows a black case of unknown model. Unverified.",
+          "Did ChromaLock ever release the teased camera build? I found no follow-up video or repo camera hardware."
+        ]
+      },
+      "ux": {
+        "numbers": [
+          {
+            "item": "ti84-ai answer display width (SCREEN_WIDTH)",
+            "value": "16 chars per line",
+            "source_url": "https://github.com/ivan-grebe/ti84-ai/blob/main/include/config.h",
+            "confidence": "official",
+            "note": "Repo source code. Lines are word-wrapped on the ESP32 and padded to 16."
+          },
+          {
+            "item": "ti84-ai answer window shown at once (kResponseWindowLines)",
+            "value": "5 lines x 16 = 80 chars (rows 1-5). Row 6 is blank, row 7 'UP/DN: SCROLL', row 8 'A:REPLY CLR:BACK'",
+            "source_url": "https://github.com/ivan-grebe/ti84-ai/blob/main/src/main.cpp",
+            "confidence": "official",
+            "note": "Read from source code and tools/build_program.py (Lbl R)."
+          },
+          {
+            "item": "ti84-ai max stored answer (kMaxResponseLines)",
+            "value": "72 lines (= 1,152 chars at 16/line)",
+            "source_url": "https://github.com/ivan-grebe/ti84-ai/blob/main/src/main.cpp",
+            "confidence": "derived",
+            "note": "72 is in the source; 1,152 = 72 x 16 is my arithmetic."
+          },
+          {
+            "item": "ti84-ai link data buffer (kMaxDataLen)",
+            "value": "4096 bytes",
+            "source_url": "https://github.com/ivan-grebe/ti84-ai/blob/main/src/main.cpp",
+            "confidence": "official",
+            "note": "Upper bound on the size of a typed Str1 prompt it can receive."
+          },
+          {
+            "item": "ti84-ai target answer length in system prompt",
+            "value": "'under 400 characters when possible'; must end with 'END OF MESSAGE'",
+            "source_url": "https://github.com/ivan-grebe/ti84-ai/blob/main/include/config.h",
+            "confidence": "official",
+            "note": "About 25 wrapped lines, so about 5 windows of 5 lines (derived)."
+          },
+          {
+            "item": "ti84-ai unlock password / command IDs",
+            "value": "69420 sent as Send({P}) before every command; commands 1 connect, 2 disconnect, 3 configure, 4 ask, 5 photo, 6 scroll down, 7 scroll up, 8 reply, 9 previous",
+            "source_url": "https://github.com/ivan-grebe/ti84-ai/blob/main/src/main.cpp",
+            "confidence": "official"
+          },
+          {
+            "item": "ti84-ai poll/retry policy",
+            "value": "Up to 8 'READY' polls per attempt, 3 attempts, then 'LINK ERROR'",
+            "source_url": "https://github.com/ivan-grebe/ti84-ai/blob/main/tools/build_program.py",
+            "confidence": "official",
+            "note": "From TI-BASIC Lbl W (Z<8, Y<3)."
+          },
+          {
+            "item": "ti84-ai OpenAI max_output_tokens / reasoning effort",
+            "value": "4096 / low (model string 'gpt-6.2-sol', Responses API)",
+            "source_url": "https://github.com/ivan-grebe/ti84-ai/blob/main/src/openai_client.h",
+            "confidence": "official"
+          },
+          {
+            "item": "TI-32 answer page size (PAGE_SIZE)",
+            "value": "100 chars per page; string args capped at 256 (MAXSTRARGLEN)",
+            "source_url": "https://github.com/chromalock/TI-32/blob/main/esp32/esp32.ino",
+            "confidence": "official"
+          },
+          {
+            "item": "CalcChat SE prompt cap (PROMPT_MAX)",
+            "value": "120 characters",
+            "source_url": "https://github.com/Arxhsz/CalcChat/blob/main/calculator-se/README.md",
+            "confidence": "official",
+            "note": "The author chose this cap 'because typed on a TI-84 Plus keypad'. Not run on real hardware (README status table)."
+          },
+          {
+            "item": "CalcChat SE graph-screen text grid",
+            "value": "24 columns x 10 rows using a custom 3x5 font on the 96x64 screen",
+            "source_url": "https://github.com/Arxhsz/CalcChat/blob/main/calculator-se/README.md",
+            "confidence": "official",
+            "note": "Custom Flash-app font, not TI-OS Text(."
+          },
+          {
+            "item": "Home screen grid (Output()",
+            "value": "8 rows x 16 columns; Output( wraps to the next row, truncates after row 8 col 16, never scrolls",
+            "source_url": "http://tibasicdev.wikidot.com/output",
+            "confidence": "official",
+            "note": "Community reference wiki."
+          },
+          {
+            "item": "Disp with a string over 16 chars",
+            "value": "Cut off with an ellipsis (no wrap); about 7 lines visible before scrolling",
+            "source_url": "http://tibasicdev.wikidot.com/disp",
+            "confidence": "official",
+            "note": "Community reference wiki."
+          },
+          {
+            "item": "Text( small font",
+            "value": "6 px tall; widths vary from 2 to 6 px; max row 62, max col 94 on monochrome; does not wrap",
+            "source_url": "http://tibasicdev.wikidot.com/text",
+            "confidence": "official",
+            "note": "Community reference wiki."
+          },
+          {
+            "item": "Small-font uppercase/digit width",
+            "value": "4 px each (I read the table as A-Z and 0-9 = 4 px; lowercase m/w = 6 px, i = 2 px)",
+            "source_url": "https://learn.cemetech.net/index.php/TI-BASIC:83smfont",
+            "confidence": "derived",
+            "note": "Read through a summarizer, and a search snippet claimed uppercase M/W = 6 px, so the two conflict. If 4 px is right, about 23-24 uppercase chars fit in 95 px. Check on screen."
+          },
+          {
+            "item": "Input prompt text visible",
+            "value": "First 16 chars of the prompt text; the typed value wraps to the next line",
+            "source_url": "https://learn.cemetech.net/index.php/TI-BASIC:Input",
+            "confidence": "official",
+            "note": "No maximum input length is documented. Sources conflict on whether the user must type quotes for Input Str1."
+          },
+          {
+            "item": "Protected program variable type",
+            "value": "VarProgram = 5, VarProtProg = 6 (edit-locked); VarString = 4",
+            "source_url": "https://github.com/KermMartian/ArTICL/blob/master/CBL2.h",
+            "confidence": "official",
+            "note": "ti84-ai pushes its program as type 0x05 (kTiVarTypeProgram), i.e. editable."
+          },
+          {
+            "item": "Program name rules",
+            "value": "1-8 chars; first char A-Z or theta",
+            "source_url": "https://education.ti.com/en/customer-support/knowledge-base/ti-83-84-plus-family/product-usage/34801",
+            "confidence": "official",
+            "note": "From a search snippet of TI docs. Hidden names (first char lowercase) are a community claim: https://www.cemetech.net/projects/uti/viewtopic.php?p=92693"
+          },
+          {
+            "item": "Archived programs on TI-84 Plus",
+            "value": "Cannot be executed or edited until unarchived; shown with an asterisk",
+            "source_url": "https://education.ti.com/en/customer-support/knowledge-base/ti-83-84-plus-family/troubleshooting-messages-unexpected-results/34711",
+            "confidence": "official"
+          },
+          {
+            "item": "Typing speed on TI-84 keypad (WPM)",
+            "value": "not found",
+            "source_url": "https://TICalc.org/archives/files/fileinfo/471/47127.html",
+            "confidence": "guess",
+            "note": "No published WPM figure exists. A typing-test program exists but has no published scores. Measure it ourselves on day 1."
+          },
+          {
+            "item": "Our measured LLM latency (Gemini 3.5 flash, images)",
+            "value": "median 1.8 s (range 1.4-3.0 s across runs)",
+            "source_url": "file:///Users/mac/Documents/github/calcvision/docs/results.md",
+            "confidence": "measured",
+            "note": "From our own repo notes, measured on a laptop and not on the ESP32. Text-only prompts should be similar or faster (guess)."
+          }
+        ],
+        "findings": [
+          "HOW ti84-ai DOES IT (github.com/ivan-grebe/ti84-ai, read tools/build_program.py and src/main.cpp at commit 2026-11-27). The calculator program prgmTIAI is TI-BASIC that is tokenized and embedded in the firmware. Running Send({1}) on the home screen, or any command sent without the password, makes the ESP32 push the program to the calculator (one-command install). The menu is built with Disp plus a getKey loop, not Menu(: 1 SEND MESSAGE, 2 TAKE PHOTO, 3 SETTINGS, CLEAR exits. Typing is plain OS editing: an 'ENTER: TYPE' screen, then Input \"MSG:\",Str1. The user types with ALPHA / 2nd+ALPHA (A-LOCK), so the text is uppercase only, and OS editing keys (DEL, INS, arrows) work for free. The program then sends Send({P}) (P=69420 unlock), Send({4}) (or {8} for a reply), a dummy Get(Str9), and Send(Str1), and polls Get(Str0). 'READY' means still working. After 8 polls it re-sends, up to 3 attempts, then shows LINK ERROR. The firmware calls OpenAI synchronously inside the receive callback, word-wraps the reply to 16 columns, keeps up to 72 lines, and returns a 5-line window (80 chars) as Str0. The calculator pads it and draws 5 Output( rows plus help rows 'UP/DN: SCROLL' and 'A:REPLY CLR:BACK'. Scrolling moves ONE LINE per keypress, and every press is a full link round trip (Send({P}), Send({6}/{7}), Get(Str0)). Any other key starts a REPLY, which keeps context through the OpenAI previous_response_id, and CLEAR goes back. The system prompt says the screen is 16x8, answers come first and work after, plaintext ASCII math (^ * / sqrt()), a list of forbidden characters, under 400 chars, and the reply ends with 'END OF MESSAGE'. Wi-Fi and the API key are entered on a phone through a SoftAP portal (TI84AI / 192.168.4.1) started from the calculator's SETTINGS > CONFIGURE, so no secrets are typed on the calculator.",
+          "CRITICAL TOKEN GOTCHA: ArTICL's TIVar::strVarToString8x only maps 0-9, A-Z, lowercase and a list of punctuation. Every other token becomes '?' (default: c='?'), as seen in github.com/KermMartian/ArTICL/blob/master/TIVar.cpp. So if the student presses the SIN, x², √, π, LOG, (-) or ⁻¹ keys inside Input, ti84-ai (and anything using stock ArTICL) sends '?' to the LLM. TI-84-GPT-HACK's README says the same: 'many special TI math glyphs do not decode cleanly ... plain-text math is safer'. That project added its own esp32/ti_tokens.h decoder, but some of its entries look wrong to me (e.g. 0x80-0x88), so do not copy it blindly. Fix: decode the raw Str1 bytes on the ESP32 with the TI-Toolkit token sheet (github.com/TI-Toolkit/tokens, XML with single- and two-byte tokens and ASCII 'accessible' names; I could not find its license). Then native math keys become fewer keystrokes AND exact text for the LLM (sin( = 1 keypress vs 4 letters).",
+          "OTHER PROJECTS AND THEIR UI: (1) TI-32 by ChromaLock (github.com/chromalock/TI-32, 2024): Menu(-based launcher, 'Prompt Str0' / 'Input Str1' for questions, the answer drawn with a single Output(1,1,Str0) in 100-char pages, and a password-unlock real (69420) sent first. Lowercase is handled by a hack in fixStrVar. (2) TI-84-GPT-HACK (github.com/ChinesePrince07/TI-84-GPT-HACK, reconstruction, launcher ANDYGPT): Menu( ASK/HISTORY/NEW CHAT, 'Input \"\",Str0', ◀/▶ page navigation, persistent server-side chats. Its case convention: everything is lowercase by default and parentheses mark uppercase, so '(H)ELLO' becomes 'Hello'. Its LLM prompts force UPPERCASE output, 'SQRT()' and '^'. (3) CalcChat (github.com/Arxhsz/CalcChat, SE version is a signed Flash app in C, NOT yet run on hardware): a custom on-calculator text editor on the graph screen with a 3x5 font, 24x10. ALPHA (or ZOOM) cycles a sticky mode abc/ABC/123, so there is no per-letter ALPHA. The green ALPHA letter layout maps 0/X,T,θ,n to space, '.' to ':', (-) to '?', + to '\"'. DEL/LEFT backspace, ENTER/GRAPH send. Y=/F1..GRAPH/F5 are soft keys. The prompt is capped at 120 chars and chat history is stored on the ESP32. (4) WIFI-84 (github.com/ajcord/WIFI-84): ESP8266 as a CBL2 device, calls as token strings in Str vars. (5) CE-only projects (ethanpaschkes/ti84-calcgpt, novano1d/calcGPT) are not applicable to our non-CE TI-84 Plus.",
+          "TYPING FACTS: TI-84 Plus has no native lowercase. TI's knowledge base says lowercase cannot be entered directly (edresources.ti.com KB 12030, from a search snippet); it needs an asm flag program. So plan for UPPERCASE input. LLMs read uppercase fine, so no conversion is needed. A-LOCK = 2nd then ALPHA, and ALPHA unlocks; the OS auto-sets alpha-lock when naming programs (TI KB / Dummies via search). No published WPM figure for TI-84 typing exists, so measure it. Rough keypress economy (derived): 'WHAT IS THE DERIVATIVE OF' is 25 chars, about 27 presses with A-LOCK. Typing 'X²SIN(X)' with native keys is about 5 presses (X,T,θ,n / x² / SIN / X,T,θ,n / ) ), vs about 12 in alpha. Switching between letters and digits costs 1-2 presses each time A-LOCK is toggled. Practical cap: about 120 chars (CalcChat's choice). Our firmware should accept more but steer students toward short prompts.",
+          "RENDERING: The home screen is 16x8 (Output( wraps, never scrolls; Disp truncates long strings with '...'). The graph screen Text( small font is 6 px tall with variable width 2-6 px and no wrap, so the ESP32 must pre-wrap. About 22-24 uppercase chars per row and about 9-10 rows at 6-7 px per row is my derivation from the width table; our AITUTOR already uses W=22 and row spacing D=6. Width table sources conflict for M/W, so verify the worst case 'MMMMMMMMMMMMMMMMMMMMMM' on screen. Graph-screen paging shows about 2x the text per screen of ti84-ai's 80-char window. Page-at-a-time with one round trip per page (our protocol) is better UX than ti84-ai's line-at-a-time round trips.",
+          "HIDING (factual only; the recommendation is NOT to hide, given our openly labelled 'study tutor' positioning and the IB rules already noted in docs/research.md). Ways people hide programs: push it as protected type 6 (VarProtProg in ArTICL CBL2.h), which cannot be edited from PRGM EDIT; ti84-ai uses type 5, editable. Archive it: it cannot run until unarchived and shows '*' in menus (TI KB 34711). Use a first character that the menu skips (lowercase first char reportedly hides it from PRGM: community claim, cemetech uti p=92693; TI requires A-Z/θ). Require a firmware password real (69420 in TI-32/ti84-ai) so the ESP32 ignores other Send(s). For us, use type 6 only to stop accidental edits, keep the name visible (AITUTOR), and keep the 'NOT FOR EXAMS' splash.",
+          "RECOMMENDED UX FLOW FOR OUR BUILD (extends the existing calculator/AITUTOR.tib and our protocol in docs/protocol.md): 0) Install: as in ti84-ai, the ESP32 pushes prgmAITUTOR as protected type 6 when the user runs Send({1}) from the home screen (2nd CATALOG, Send(). Wi-Fi and API key go through a phone SoftAP portal, never typed on the calculator. 1) Splash plus single-key menu with getKey, not Menu(, which is slower to navigate: ENTER=PHOTO, 1=TYPE QUESTION, 2=TEMPLATES, 0=LAST ANSWER, CLEAR=QUIT, with 'NOT FOR EXAMS' shown. 2) TYPE: a help screen, 'A-LOCK: 2ND ALPHA', 'SPACE: ALPHA 0', 'USE SIN, X², √ KEYS', 'ENTER=SEND', then Input \"Q:\",Str1 on the home screen (native editing, DEL/INS/arrows, free). Hint at about 120 chars. 3) TEMPLATES cut keystrokes: the user picks SOLVE / DERIVE / INTEGRATE / EXPLAIN / CHECK MY ANSWER with one key and types only the expression. The program sends the template ID as a real ({5,T,W,H}) plus Str1, and the ESP32 expands it into a full English prompt. 4) Optional power path (untested idea): let the student type the expression in the Y= editor with full math tokens and send Y1 directly. tibasicdev lists equation vars as valid Send( arguments; needs a test. 5) Firmware decodes the token bytes with the TI-Toolkit table, NOT ArTICL's strVarToString8x which emits '?'. It forwards decoded ASCII to the LLM and tells it the input is uppercase TI shorthand. 6) WAIT screen on the graph screen: stage (PHOTO/UPLOAD/THINKING/FORMAT), elapsed seconds, CLEAR=CANCEL, polling our BUSY status. Make SEND idempotent: double ENTER is ignored while a job runs. 7) ANSWER: graph-screen Text( pages of about 22 cols x 8-9 rows, answer first then short steps (prompt: <=400 chars, ASCII math, uppercase OK, no markdown). Header shows 'P/N'. ◀/▶ or ▲/▼ change page, one link round trip per page. GRAPH plots Y1 when available, ENTER = follow-up (reply with context), 0 = re-fetch the cached last answer without a new LLM call, CLEAR = menu. 8) Errors as short words that fit 16 chars (NO WIFI, API ERROR, LINK ERROR: RERUN, PRESS 0). Day-1 tests: whether Input Str1 needs quotes (sources conflict), the Text( worst-case width, link bytes/s, and real typing time for 3 sample questions."
+        ],
+        "open_questions": [
+          "Does Input \"Q:\",Str1 on a TI-84 Plus (OS 2.55MP) require the user to type surrounding quotes? Cemetech/tibasicdev say yes, while ti84-ai and TI-32 usage implies no. Test on our calculators.",
+          "Exact small-font width of uppercase M/W/N in Text(: 4 px or 6 px? This decides 22 vs fewer columns per row. Render a worst-case line on hardware.",
+          "Will the calculator's Send( tolerate the ESP32 blocking for 2-10 s inside the ArTICL receive callback, as ti84-ai does? ArTICL ACKs DATA before the callback but the EOT ACK waits. Our non-blocking BUSY-poll design avoids the question; confirm it.",
+          "Does Send(Y1) (equation variable) arrive at an ArTICL CBL2 endpoint with a usable header and type? This is untested and only relevant for the Y=-editor input idea.",
+          "Real typing speed (chars/min) for a novice vs a practiced student with A-LOCK. No published figure exists, so measure on day 1.",
+          "License of the TI-Toolkit tokens sheet: not stated in the fetched summary. Check before vendoring it into firmware.",
+          "Which exact Waveshare ESP32-S3 OV5640 SKU HobbyTronica sells is out of scope for this UX task and still unverified."
+        ]
+      },
+      "link": {
+        "findings": [
+          "VERDICT: FEASIBLE, and the risk is low to moderate for the text-only plan B (TI-84 Plus <-> ESP32-C3 SuperMini over the link port, Wi-Fi to an LLM, text shown on the TI). This exact chain has been built several times. ti84-ai (XIAO ESP32S3, with the XIAO ESP32-C3 in its tutorial video), TI-32 (XIAO ESP32-C3) and tntren TI-84_ESP32 (Wemos D1 Mini32) all use ArTICL's CBL2 class, so the calculator side needs only the built-in TI-BASIC Send(/Get(, with no assembly and no shell. One field report in ti84-ai issue #5 (Nov 27 2026) got the program transfer (Send({1})) working with direct wiring and NiMH batteries. The builder's first attempt had failed only because he powered the ESP from a separate LiPo with no shared ground. https://github.com/ivan-grebe/ti84-ai/issues/5",
+          "WHAT ti84-ai ACTUALLY DOES (I read the source, commit cloned Dec 7):\n- Pins: include/config.h sets PIN_TIP=D0 and PIN_RING=D2 (older builds used D1 for ring). The video's blue wire to D1, which goes to a pad mid-board, is unused.\n- Library: platformio.ini pulls upstream ArTICL unmodified (lib_deps https://github.com/KermMartian/ArTICL.git), with board seeed_xiao_esp32s3 and PSRAM flags.\n- Protocol: main.cpp creates a CBL2 object and calls setLines(PIN_TIP, PIN_RING), resetLines() and setupCallbacks(header, data, 4096, onReceived, onRequest), then eventLoopTick() in loop().\n- Commands from the calculator arrive as a Real or a 1-element List (unlock password 69420, then command IDs 1-9). The prompt text arrives as Str (type 0x04). Replies go back through Get(Str) (VarString), with 16-column pagination and 5-line windows.\n- The program is bootstrapped by hand-rolling a PC-style RTS/CTS/DATA/EOT transfer (machine ID 0x23, program type 0x05), so Send({1}) installs prgmTIAI.\n- There is no level shifter, no series resistors and no regulator. The README wiring is Battery+ to VUSB(5V), GND to GND, and tip/ring straight to the GPIOs.\n- The OpenAI call is synchronous (HTTPClient + WiFiClientSecure with setInsecure()) and runs inside the ArTICL receive callback. https://github.com/ivan-grebe/ti84-ai",
+          "ESP32-C3 SUPPORT: ArTICL itself is portable. TICL.cpp uses only pinMode/digitalWrite/digitalRead/micros. It emulates open-drain: a line is pulled low with OUTPUT+LOW and released with INPUT_PULLUP. The only #if is for MSP432 default pins. The bit protocol is self-clocked (each bit is handshaked, with a 100 ms per-phase timeout and 1 s to enter a get), so there is no tight timing that would break on a single-core C3 running Wi-Fi. TI-32 runs ArTICL on a XIAO ESP32-C3 (its PCB uses the XIAO-ESP32C3 footprint). https://github.com/KermMartian/ArTICL/blob/master/TICL.cpp https://github.com/chromalock/TI-32",
+          "ti84-ai ON C3 NEEDS A SMALL PORT, NOT A REWRITE. The README says 'This firmware does not run on the C3'. The blockers are camera.h (esp_camera.h, ps_malloc, psramFound; the C3 has no camera interface and no PSRAM) and the S3-specific platformio env (qio_opi, BOARD_HAS_PSRAM). The text path (wifi_manager, openai_client, CBL2 callbacks, the 4 KB data buffer) has nothing S3-specific. The port is: a new env (for example board=esp32-c3-devkitm-1 or seeed_xiao_esp32c3, ARDUINO_USB_CDC_ON_BOOT=1, no PSRAM flags), a stubbed Camera namespace (capture fails, so the existing ERR:CAMERA FAIL path runs), removal of the debug camera AP routes, and new PIN_TIP/PIN_RING. My estimate is 1-3 hours. That is a guess and it is untested. Alternatively, our own calcvision firmware (CBL2 + worker task + BUSY polling) needs a C3 entry in board_pins.h with no camera.",
+          "C3 PIN CHOICE: avoid the strapping pins GPIO2, GPIO8 and GPIO9 (Espressif datasheet table 3-1). On the SuperMini, GPIO8 is the onboard LED and GPIO9 is the BOOT button. Note that XIAO C3 D0 is GPIO2, a strapping pin, which is what the video wiring uses. Recommended SuperMini pins: tip=GPIO4, ring=GPIO3, which a Cemetech XIAO-C3 build used, or GPIO3/GPIO10 as in TI-32. Sources: https://documentation.espressif.com/esp32-c3_datasheet_en.html https://wiki.seeedstudio.com/XIAO_ESP32C3_Getting_Started/ https://randomnerdtutorials.com/getting-started-esp32-c3-super-mini https://www.cemetech.net/forum/viewtopic.php?p=313821",
+          "LINK ELECTRICAL LEVELS (the main open question; MEASURE ON DAY 1):\n- The lines are open-collector/open-drain, idle high, pulled up inside the calculator. Either side pulls low; bit 0 = tip, bit 1 = ring (WikiTI port 00).\n- On voltage, sources conflict. KermMartian says '5V (TTL)'. A user measured 3.28 V on a TI-84 Plus, and benryves explained that the high level depends on the internal pull-up and the battery. A 1998 note on the TI-83 (an older model) says the port idles near +5 V. A TI-83+ breakdown blog says the calculator side has 10k pull-ups but gives no rail voltage.\n- No datasheet or schematic value for the TI-84 Plus pull-up rail was found.\nSources: https://www.cemetech.net/forum/viewtopic.php?t=9281 https://wikiti.brandonw.net/index.php?title=83Plus:Ports:00 https://keshavdeeljur.wordpress.com/2015/09/12/ti-83-linkport-breakdown/ https://ticalc.org/archives/oldmail/ti-hardware/1998_August/msg00516.html",
+          "LEVEL SHIFTER DECISION:\n- The ESP32-C3 is not 5 V tolerant. Its absolute maximum input on the power pins is 3.6 V, VIH max is VDD+0.3 V, and the Espressif FAQ gives a 3.6 V GPIO tolerance.\n- Precedent splits. ti84-ai and its video wire directly with no shifter, and at least one user confirmed that works. TI-32 used 2x MMBF170 MOSFET shifters between a +3.3V side and a +5V side (resistor values are not given in the KiCad file).\n- Rule: measure tip-to-sleeve and ring-to-sleeve idle voltage with the calc on, fresh batteries, nothing attached.\n  - If 3.6 V or less: wire directly, optionally through 100R series resistors, using the ESP internal pull-up (45k typ) and adding 4k7 to 3V3 only if edges are slow.\n  - If above 3.6 V: use a 2-ch BSS138 bidirectional shifter (Candy-Ho 2ch IIC module) with HV tied to a rail that equals the calculator's measured pull-up level, not blindly to battery voltage.\n- Derived mitigating point: if the calc really pulls up to 5 V through about 10k, the injection current into the ESP clamp diode is only about (5-3.3)/10k ≈ 0.17 mA. That would explain why direct wiring survives in practice, but it is still outside the datasheet's ratings.",
+          "POWER FROM THE TI's 4xAAA:\n- The ESP32-C3's Wi-Fi TX peak is 335 mA (802.11b at 21 dBm, official datasheet v2.5). Seeed lists 75 mA for XIAO C3 Wi-Fi active.\n- Four fresh alkalines can exceed 6 V (ti84-ai README warning; about 6.4 V derived at 1.6 V/cell). The SuperMini's LDO is reportedly an ME6211, with 6.0 V recommended max and 6.5 V absolute max. Some cheap boards reportedly use a 200 mA XC6206 instead, which brown-outs on Wi-Fi bursts (unverified; read the LDO marking on the boards you receive).\n- So fresh alkalines plus the 5V pin is marginal. Options, best first for a hackathon:\n  - (a) Bench/demo: power the ESP from USB-C via a power bank and share GND through the sleeve. This removes all power risk.\n  - (b) Internal: 4x NiMH AAA (about 4.8 V nominal), as ti84-ai recommends, plus a Schottky (1N5817/1N5819, anode to battery+, cathode to 5V pin) as Seeed recommends for 5V-pin input. Add a 220-470 uF bulk capacitor plus 100 nF at the 5V pin (cap values are my guess, not sourced).\n  - (c) A separate 1S LiPo on a board with a charger. GND must still be tied to the calc GND (issue #5 failure mode).\n- The XIAO BAT pads take 3.7 V Li only, not AAA.",
+          "WI-FI RISK SPECIFIC TO SuperMini: first-revision SuperMinis widely fail to associate. The common workaround is WiFi.setTxPower(WIFI_POWER_8_5dBm) after WiFi.begin(). The root cause is disputed (antenna design vs power). Test on day 1 with the venue Wi-Fi, which must be 2.4 GHz. https://forum.arduino.cc/t/no-wifi-connect-with-esp32-c3-super-mini/1324046/13 https://hackaday.io/project/205906-esp32-c3-super-mini-wifi-fix-3-methods-that-work",
+          "PROTOCOL RISK: ti84-ai calls OpenAI synchronously inside the CBL2 receive callback. CBL2.cpp delivers data to get_callback_ after the DATA ACK but before handling the calc's EOT, so the link is unserviced for the whole LLM call. The TI link has a 2 s maximum bit time per merthsoft. It evidently worked in the author's build, but a slow model could cause ERR:LINK on Send(. Prefer our calcvision design: queue the prompt, run the LLM in a FreeRTOS task, and have the calc poll a BUSY status through Get(. Lowercase text needs 2-byte tokens and is flaky over CBL (TI-32 notes), so keep replies uppercase/ASCII. https://merthsoft.com/linkguide/hardware.html https://github.com/KermMartian/ArTICL/blob/master/CBL2.cpp",
+          "PARTS FOR PLAN B, per calculator:\n- ESP32-C3 SuperMini, 1 plus 1 spare (Candy-Ho ARS 6,567 each, 409 in stock on Dec 7 per our purchase audit)\n- 2.5 mm 3-conductor TRS plug or a cut genuine TI cable for the external bench version (a 4-pole aux cable failed for one builder); for the internal version, solder 30 AWG kynar to the jack's tip/ring/sleeve pads instead\n- 2x 100R series resistors (optional protection) and 2x 4k7 pull-ups to 3V3 (only if needed)\n- 2-ch BSS138 bidirectional shifter (Candy-Ho ARS 966), only if you measure above 3.6 V\n- 1N5817/1N5819 Schottky, 220-470 uF electrolytic or tantalum and 100 nF ceramic\n- 4x NiMH AAA, or a USB-C power bank plus a data cable\n- Kapton tape, heat-shrink, a multimeter, Torx T6\nThe XIAO S3 Sense camera path is not needed for text.",
+          "BRING-UP ORDER:\n1. Multimeter idle voltage on tip/ring of both TIs.\n2. Flash the ArTICL ControlLED or our CBL2 echo sketch on the C3 at bench, USB-powered, through a TRS plug.\n3. Run Send({1}) and Get(Str1) from the TI home screen.\n4. Measure bytes/s, since no published 84+/ArTICL throughput exists. merthsoft gives about 16-18 kbit/s for 6 MHz Z80 calcs as an upper context.\n5. Only then solder internally."
+        ],
+        "numbers": [
+          {
+            "item": "TI-84 Plus link-port idle high voltage (single user measurement)",
+            "value": "3.28 V",
+            "source_url": "https://www.cemetech.net/forum/viewtopic.php?t=9281",
+            "confidence": "measured",
+            "note": "One user, one unit, 2013. The same thread has KermMartian saying the port is '5V (TTL)'. Unresolved, so measure our units."
+          },
+          {
+            "item": "Older TI-83 link port idle level (mailing list)",
+            "value": "~+5 V idle, 0 V active",
+            "source_url": "https://ticalc.org/archives/oldmail/ti-hardware/1998_August/msg00516.html",
+            "confidence": "guess",
+            "note": "1998 claim about the TI-83 (not 84 Plus), not a measurement report"
+          },
+          {
+            "item": "Calculator-side pull-up resistors (TI-83+ link port breakdown)",
+            "value": "10 kΩ",
+            "source_url": "https://keshavdeeljur.wordpress.com/2015/09/12/ti-83-linkport-breakdown/",
+            "confidence": "guess",
+            "note": "Hobbyist blog about the 83+. Rail voltage not stated. Not verified for the 84 Plus."
+          },
+          {
+            "item": "ESP32-C3 absolute max input voltage (power pins)",
+            "value": "3.6 V",
+            "source_url": "https://documentation.espressif.com/esp32-c3_datasheet_en.html",
+            "confidence": "official",
+            "note": "Datasheet v2.5 Table 5-1"
+          },
+          {
+            "item": "ESP32-C3 VIH max",
+            "value": "VDD + 0.3 V",
+            "source_url": "https://documentation.espressif.com/esp32-c3_datasheet_en.html",
+            "confidence": "official",
+            "note": "Table 5-4. About 3.6 V at VDD 3.3 V (derived)."
+          },
+          {
+            "item": "Espressif FAQ GPIO voltage tolerance",
+            "value": "3.6 V",
+            "source_url": "https://docs.espressif.com/projects/esp-faq/en/latest/hardware-related/hardware-design.html",
+            "confidence": "official",
+            "note": "The FAQ recommends a divider above 3.6 V. Seen via search snippet."
+          },
+          {
+            "item": "ESP32-C3 internal weak pull-up",
+            "value": "45 kΩ typ",
+            "source_url": "https://documentation.espressif.com/esp32-c3_datasheet_en.html",
+            "confidence": "official"
+          },
+          {
+            "item": "ESP32-C3 low-level sink current",
+            "value": "28 mA typ (VOL 0.495 V)",
+            "source_url": "https://documentation.espressif.com/esp32-c3_datasheet_en.html",
+            "confidence": "official",
+            "note": "Far above what the link lines need"
+          },
+          {
+            "item": "ESP32-C3 Wi-Fi TX peak current, 802.11b 1 Mbps @21 dBm",
+            "value": "335 mA",
+            "source_url": "https://documentation.espressif.com/esp32-c3_datasheet_en.html",
+            "confidence": "official",
+            "note": "Table 5-7, 3.3 V, 100% duty cycle. 802.11g 54M: 285 mA. RX: 84 mA."
+          },
+          {
+            "item": "XIAO ESP32-C3 Wi-Fi active current",
+            "value": "75 mA",
+            "source_url": "https://wiki.seeedstudio.com/XIAO_ESP32C3_Getting_Started/",
+            "confidence": "official",
+            "note": "Seeed spec table (average, not peak)"
+          },
+          {
+            "item": "XIAO ESP32-C3 board size",
+            "value": "21 x 17.8 mm",
+            "source_url": "https://wiki.seeedstudio.com/XIAO_ESP32C3_Getting_Started/",
+            "confidence": "official"
+          },
+          {
+            "item": "ESP32-C3 SuperMini board size",
+            "value": "22.5 x 18.0 x 4.5 mm",
+            "source_url": "https://components101.com/development-boards/esp32c3-mini-development-board-datasheet-pinout",
+            "confidence": "guess",
+            "note": "Third-party page. Many clone makers, so measure the received board."
+          },
+          {
+            "item": "SuperMini 5V pin input range",
+            "value": "3.3-6.0 V",
+            "source_url": "https://components101.com/development-boards/esp32c3-mini-development-board-datasheet-pinout",
+            "confidence": "guess",
+            "note": "Third-party, depends on the LDO actually fitted"
+          },
+          {
+            "item": "ME6211 LDO absolute max / recommended max input",
+            "value": "6.5 V / 6.0 V; 500 mA at VIN 4.3 V",
+            "source_url": "https://wmsc.lcsc.com/wmsc/upload/file/pdf/v2/lcsc/2201121200_MICRONE-Nanjing-Micro-One-Elec-ME6211C25M5G_C2835813.pdf",
+            "confidence": "official",
+            "note": "Seen via search summary of the MicrOne datasheet. Whether the SuperMini uses an ME6211 is not verified."
+          },
+          {
+            "item": "4 fresh alkaline AAA pack voltage",
+            "value": ">6 V",
+            "source_url": "https://github.com/ivan-grebe/ti84-ai",
+            "confidence": "official",
+            "note": "ti84-ai README warning. About 6.4 V at 1.6 V/cell is my derivation."
+          },
+          {
+            "item": "4 NiMH AAA pack nominal",
+            "value": "~4.8 V",
+            "source_url": "https://github.com/ivan-grebe/ti84-ai",
+            "confidence": "derived",
+            "note": "4 x 1.2 V, as stated in the README"
+          },
+          {
+            "item": "Alkaline AAA internal resistance (Energizer E92, fresh)",
+            "value": "150-300 mΩ per cell",
+            "source_url": "https://data.energizer.com/pdfs/e92_ap.pdf",
+            "confidence": "official",
+            "note": "From prior calcvision research. 4 cells give 0.6-1.2 Ω, so about 0.2-0.4 V sag at 335 mA (derived)."
+          },
+          {
+            "item": "ArTICL per-bit-phase timeout / get-enter timeout",
+            "value": "100 ms / 1 s",
+            "source_url": "https://github.com/KermMartian/ArTICL/blob/master/TICL.h",
+            "confidence": "official"
+          },
+          {
+            "item": "TI DBus maximum bit time before link timeout",
+            "value": "2 s",
+            "source_url": "https://merthsoft.com/linkguide/hardware.html",
+            "confidence": "official",
+            "note": "Community protocol guide (de facto reference)"
+          },
+          {
+            "item": "Link bit rate, 6 MHz Z80 calcs",
+            "value": "~16-18 kbit/s",
+            "source_url": "https://merthsoft.com/linkguide/hardware.html",
+            "confidence": "guess",
+            "note": "Calc-to-calc. No measured TI-84 Plus <-> ESP32/ArTICL throughput found."
+          },
+          {
+            "item": "ti84-ai link pins",
+            "value": "TIP=D0, RING=D2 (XIAO S3: GPIO1, GPIO3)",
+            "source_url": "https://github.com/ivan-grebe/ti84-ai/blob/main/include/config.h",
+            "confidence": "official",
+            "note": "XIAO S3 D-to-GPIO mapping from the Seeed pinout, not re-fetched"
+          },
+          {
+            "item": "ti84-ai CBL2 data buffer / screen width",
+            "value": "4096 bytes / 16 chars",
+            "source_url": "https://github.com/ivan-grebe/ti84-ai/blob/main/src/main.cpp",
+            "confidence": "official"
+          },
+          {
+            "item": "XIAO ESP32-C3 strapping pins",
+            "value": "GPIO2 (D0), GPIO8 (D8), GPIO9 (D9)",
+            "source_url": "https://wiki.seeedstudio.com/XIAO_ESP32C3_Getting_Started/",
+            "confidence": "official"
+          },
+          {
+            "item": "TI-32 level shifter",
+            "value": "2 (3 symbols) x MMBF170, +3.3V / +5V rails, R values unspecified",
+            "source_url": "https://github.com/chromalock/TI-32/blob/main/pcb/cheating-calc.kicad_sch",
+            "confidence": "official",
+            "note": "Read from the KiCad schematic"
+          },
+          {
+            "item": "SuperMini Wi-Fi workaround TX power",
+            "value": "8.5 dBm",
+            "source_url": "https://forum.arduino.cc/t/no-wifi-connect-with-esp32-c3-super-mini/1324046/13",
+            "confidence": "guess",
+            "note": "Community workaround, root cause disputed"
+          },
+          {
+            "item": "Candy-Ho ESP32-C3 SuperMini price",
+            "value": "ARS 6,567 (409 in stock, Dec 7)",
+            "source_url": "https://candy-ho.com/producto/placa-desarrollo-esp32-c3-super-mini-wifi-bluetooth/",
+            "confidence": "official",
+            "note": "From calcvision docs/purchase-audit-2026-12-07.md, not re-fetched"
+          },
+          {
+            "item": "Candy-Ho 2ch bidirectional 5V/3.3V shifter price",
+            "value": "ARS 966",
+            "source_url": "https://candy-ho.com/producto/modulo-conversor-de-unidades-logicas-2ch-iic-i2c-5v-3-3v/",
+            "confidence": "official",
+            "note": "From the purchase audit. Topology (BSS138?) is unconfirmed until it arrives."
+          }
+        ],
+        "open_questions": [
+          "Real idle voltage of tip/ring on OUR two TI-84 Plus units (3.3 V or 5 V class). This decides whether to wire directly or use a shifter. Measure before connecting any GPIO.",
+          "Which LDO is actually fitted on the SuperMini boards we receive (ME6211 500 mA vs XC6206 200 mA)? It affects brownouts on Wi-Fi peaks and the max battery voltage.",
+          "Does the TI-84 Plus OS tolerate a multi-second gap before its Send( EOT is ACKed? ti84-ai blocks inside the callback during the LLM call. Our worker-task + BUSY-poll design avoids this, but it is not tested on hardware.",
+          "Measured link throughput (bytes/s) for ArTICL on ESP32-C3 with a TI-84 Plus. Nothing published.",
+          "The tutorial video's exact wiring (imgur diagram https://imgur.com/a/EiM788S) could not be fetched. Whether it includes any resistors or diode is unverified.",
+          "Battery runtime with the ESP drawing about 75 mA average from 4xAAA alongside the calculator is unmeasured.",
+          "Exact SKU and dimensions of the HobbyTronica Waveshare ESP32-S3 OV5640 board remain unverified (not needed for text-only plan B)."
+        ]
+      }
+    },
+    "missing": []
+  },
+  "workflowProgress": [
+    {
+      "type": "workflow_phase",
+      "index": 1,
+      "title": "Research"
+    },
+    {
+      "type": "workflow_phase",
+      "index": 2,
+      "title": "Synthesize"
+    },
+    {
+      "type": "workflow_phase",
+      "index": 3,
+      "title": "Verify"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 1,
+      "label": "research:interior",
+      "phaseIndex": 1,
+      "phaseTitle": "Research",
+      "agentId": "a8c025dbdfac20172",
+      "model": "claude-opus-5-5",
+      "state": "done",
+      "startedAt": 1796679926877,
+      "queuedAt": 1796679926838,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "promptPreview": "Context: hackathon project (Sunday Dec 13 2026, Argentina). We own two TI-84 Plus (monochrome, NOT CE, standard non-Silver). Plan: add a small ESP32 inside the case, talking to the TI over its 2.5mm link port lines, Wi-Fi to an AI API, answer shown on the TI screen. Reference project: https://github.com/ivan-grebe/ti84-ai (XIAO ESP32S3 Sense with camera inside a TI-84 Plus; its tutorial video uses…",
+      "promptFramed": true,
+      "lastProgressAt": 1796680358745,
+      "tokens": 137870,
+      "toolCalls": 71,
+      "durationMs": 431863,
+      "resultPreview": "{\"numbers\":[{\"item\":\"TI-84 Plus / Silver Edition external size\",\"value\":\"7.5 x 3.3 x 0.85 in = 190.5 x 83.8 x 21.6 mm; 7.4 oz (Silver Edition 7.6 oz)\",\"source_url\":\"https://en.wikipedia.org/wiki/TI-84_Plus_series\",\"confidence\":\"derived\",\"note\":\"Inches are from the Wikipedia spec table, converted to mm by me. TI's own product page gives no dimensions.\"},{\"item\":\"TI knowledge-base size row for TI-84…"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 2,
+      "label": "research:boards",
+      "phaseIndex": 1,
+      "phaseTitle": "Research",
+      "agentId": "a905551f7e559a433",
+      "model": "claude-opus-5-5",
+      "state": "done",
+      "startedAt": 1796679926879,
+      "queuedAt": 1796679926839,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "promptPreview": "Context: hackathon project (Sunday Dec 13 2026, Argentina). We own two TI-84 Plus (monochrome, NOT CE, standard non-Silver). Plan: add a small ESP32 inside the case, talking to the TI over its 2.5mm link port lines, Wi-Fi to an AI API, answer shown on the TI screen. Reference project: https://github.com/ivan-grebe/ti84-ai (XIAO ESP32S3 Sense with camera inside a TI-84 Plus; its tutorial video uses…",
+      "promptFramed": true,
+      "lastProgressAt": 1796680414215,
+      "tokens": 180387,
+      "toolCalls": 81,
+      "durationMs": 484574,
+      "resultPreview": "{\"findings\":[\"HobbyTronica's ARS 58,560 Waveshare item is not the ESP32-S3-CAM-OVxxxx. It is the Waveshare ESP32-S3-Touch-LCD-2-C (Waveshare SKU 29668, HobbyTronica SKU 3092): an ESP32-S3R8 board with a 2-inch IPS touch LCD and an OV5640 included. The listing title, the 'WAVESHARE ... ESP32-S3-Touch-LCD-2-C' product image and the official SKU table all agree. URLs: https://hobbytronica.com.ar/prod…"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 3,
+      "label": "research:precedents",
+      "phaseIndex": 1,
+      "phaseTitle": "Research",
+      "agentId": "a674c9b1f56b33016",
+      "model": "claude-opus-5-5",
+      "state": "done",
+      "startedAt": 1796679926879,
+      "queuedAt": 1796679926839,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "promptPreview": "Context: hackathon project (Sunday Dec 13 2026, Argentina). We own two TI-84 Plus (monochrome, NOT CE, standard non-Silver). Plan: add a small ESP32 inside the case, talking to the TI over its 2.5mm link port lines, Wi-Fi to an AI API, answer shown on the TI screen. Reference project: https://github.com/ivan-grebe/ti84-ai (XIAO ESP32S3 Sense with camera inside a TI-84 Plus; its tutorial video uses…",
+      "promptFramed": true,
+      "lastProgressAt": 1796680518120,
+      "tokens": 175980,
+      "toolCalls": 100,
+      "durationMs": 588475,
+      "resultPreview": "{\"numbers\":[{\"item\":\"TI-32 (ChromaLock) custom PCB size, which carries the XIAO ESP32-C3, 2 MOSFETs and 4 resistors\",\"value\":\"about 72.4 x 22.4 mm, 1.6 mm thick, 2 layers\",\"source_url\":\"https://thellamainator.github.io/TI84-AI-Mod/ordering-the-pcb\",\"confidence\":\"official\",\"note\":\"Board spec from the PCB order page. It is not a measurement of the cavity. The calcvision notes independently derived a…"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 4,
+      "label": "research:ux",
+      "phaseIndex": 1,
+      "phaseTitle": "Research",
+      "agentId": "a488c2b1f948dfe7e",
+      "model": "claude-opus-5-5",
+      "state": "done",
+      "startedAt": 1796679926880,
+      "queuedAt": 1796679926839,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "promptPreview": "Context: hackathon project (Sunday Dec 13 2026, Argentina). We own two TI-84 Plus (monochrome, NOT CE, standard non-Silver). Plan: add a small ESP32 inside the case, talking to the TI over its 2.5mm link port lines, Wi-Fi to an AI API, answer shown on the TI screen. Reference project: https://github.com/ivan-grebe/ti84-ai (XIAO ESP32S3 Sense with camera inside a TI-84 Plus; its tutorial video uses…",
+      "promptFramed": true,
+      "lastProgressAt": 1796680340850,
+      "tokens": 144282,
+      "toolCalls": 53,
+      "durationMs": 411205,
+      "resultPreview": "{\"numbers\":[{\"item\":\"ti84-ai answer display width (SCREEN_WIDTH)\",\"value\":\"16 chars per line\",\"source_url\":\"https://github.com/ivan-grebe/ti84-ai/blob/main/include/config.h\",\"confidence\":\"official\",\"note\":\"Repo source code. Lines are word-wrapped on the ESP32 and padded to 16.\"},{\"item\":\"ti84-ai answer window shown at once (kResponseWindowLines)\",\"value\":\"5 lines x 16 = 80 chars (rows 1-5). Row 6 …"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 5,
+      "label": "research:link",
+      "phaseIndex": 1,
+      "phaseTitle": "Research",
+      "agentId": "ac2e5287a2e18dfad",
+      "model": "claude-opus-5-5",
+      "state": "done",
+      "startedAt": 1796679926880,
+      "queuedAt": 1796679926839,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "promptPreview": "Context: hackathon project (Sunday Dec 13 2026, Argentina). We own two TI-84 Plus (monochrome, NOT CE, standard non-Silver). Plan: add a small ESP32 inside the case, talking to the TI over its 2.5mm link port lines, Wi-Fi to an AI API, answer shown on the TI screen. Reference project: https://github.com/ivan-grebe/ti84-ai (XIAO ESP32S3 Sense with camera inside a TI-84 Plus; its tutorial video uses…",
+      "promptFramed": true,
+      "lastProgressAt": 1796680332301,
+      "tokens": 144609,
+      "toolCalls": 47,
+      "durationMs": 402653,
+      "resultPreview": "{\"findings\":[\"VERDICT: FEASIBLE, and the risk is low to moderate for the text-only plan B (TI-84 Plus <-> ESP32-C3 SuperMini over the link port, Wi-Fi to an LLM, text shown on the TI). This exact chain has been built several times. ti84-ai (XIAO ESP32S3, with the XIAO ESP32-C3 in its tutorial video), TI-32 (XIAO ESP32-C3) and tntren TI-84_ESP32 (Wemos D1 Mini32) all use ArTICL's CBL2 class, so the…"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 6,
+      "label": "synth:fit",
+      "phaseIndex": 2,
+      "phaseTitle": "Synthesize",
+      "agentId": "ac0d80e17edb36b5c",
+      "model": "claude-opus-5-5",
+      "state": "done",
+      "startedAt": 1796680518185,
+      "queuedAt": 1796680518162,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "lastToolSummary": "For Sunday: (1) Before buying anything else, open one TI-84…",
+      "promptPreview": "Context: hackathon project (Sunday Dec 13 2026, Argentina). We own two TI-84 Plus (monochrome, NOT CE, standard non-Silver). Plan: add a small ESP32 inside the case, talking to the TI over its 2.5mm link port lines, Wi-Fi to an AI API, answer shown on the TI screen. Reference project: https://github.com/ivan-grebe/ti84-ai (XIAO ESP32S3 Sense with camera inside a TI-84 Plus; its tutorial video uses…",
+      "promptFramed": true,
+      "lastProgressAt": 1796680593967,
+      "tokens": 69820,
+      "toolCalls": 1,
+      "durationMs": 75778,
+      "resultPreview": "{\"verdict_per_board\":[{\"board\":\"ESP32-C3 SuperMini (no camera), UNO Electro, ARS 5,644, 57 in stock\",\"fits\":\"likely\",\"where\":\"Zone A: the flat band inside the back cover just above the AAA battery recess, where TI-32 put its board. Second option: flat on the left side of the logic board above the battery-contact shield, as plausibly seen in Bug's video and the Cemetech t=20795 bench photo.\",\"key_n…"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 7,
+      "label": "synth:ux",
+      "phaseIndex": 2,
+      "phaseTitle": "Synthesize",
+      "agentId": "a447538e857d1d7c5",
+      "model": "claude-opus-5-5",
+      "state": "done",
+      "startedAt": 1796680518185,
+      "queuedAt": 1796680518163,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "lastToolSummary": "YES. Plan B is feasible with low-to-moderate risk: a TI-84 …",
+      "promptPreview": "Context: hackathon project (Sunday Dec 13 2026, Argentina). We own two TI-84 Plus (monochrome, NOT CE, standard non-Silver). Plan: add a small ESP32 inside the case, talking to the TI over its 2.5mm link port lines, Wi-Fi to an AI API, answer shown on the TI screen. Reference project: https://github.com/ivan-grebe/ti84-ai (XIAO ESP32S3 Sense with camera inside a TI-84 Plus; its tutorial video uses…",
+      "promptFramed": true,
+      "lastProgressAt": 1796680597142,
+      "tokens": 67661,
+      "toolCalls": 2,
+      "durationMs": 78948,
+      "resultPreview": "{\"feasible\":\"YES. Plan B is feasible with low-to-moderate risk: a TI-84 Plus (monochrome) talks over its 2.5 mm link port to an ESP32-C3 SuperMini, which uses Wi-Fi to reach an LLM API, and the typed question and answer appear on the TI screen.\\n\\nOther people have already built this exact chain, so we would be repeating known work, not inventing it:\\n- ti84-ai: https://github.com/ivan-grebe/ti84-…"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 8,
+      "label": "verify:fit",
+      "phaseIndex": 3,
+      "phaseTitle": "Verify",
+      "agentId": "aa2328ddf2ad29e3d",
+      "model": "claude-opus-5-5",
+      "state": "done",
+      "startedAt": 1796680597173,
+      "queuedAt": 1796680597150,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "lastToolSummary": "medium: the verdicts' direction mostly holds and no board v…",
+      "promptPreview": "Context: hackathon project (Sunday Dec 13 2026, Argentina). We own two TI-84 Plus (monochrome, NOT CE, standard non-Silver). Plan: add a small ESP32 inside the case, talking to the TI over its 2.5mm link port lines, Wi-Fi to an AI API, answer shown on the TI screen. Reference project: https://github.com/ivan-grebe/ti84-ai (XIAO ESP32S3 Sense with camera inside a TI-84 Plus; its tutorial video uses…",
+      "promptFramed": true,
+      "lastProgressAt": 1796680713904,
+      "tokens": 88676,
+      "toolCalls": 11,
+      "durationMs": 116729,
+      "resultPreview": "{\"objections\":[\"I re-checked these sources and they hold. The SuperMini is 22.5 x 18.0 x 4.5 mm with a 5V-pin input of 3.3-6.0 V max [official, secondary spec page] https://components101.com/development-boards/esp32c3-mini-development-board-datasheet-pinout. The TI-32 board is 'about 72.4 x 22.4 mm', 1.6 mm, 2 layers [official] https://thellamainator.github.io/TI84-AI-Mod/ordering-the-pcb. UNO Ele…"
+    }
+  ],
+  "totalTokens": 1009285,
+  "totalToolCalls": 366
+}

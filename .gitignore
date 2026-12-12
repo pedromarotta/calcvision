@@ -8,3 +8,15 @@ firmware/**/build/
 .DS_Store
 tools/.fb_replies_state.json
 tools/out/
+
+# Local credentials, dependencies and reproducible validation artifacts
+.env
+.env.*
+!.env.example
+firmware/**/config.local.h
+node_modules/
+validation/**/build/
+validation/**/artifacts/
+validation/**/upstream/
+validation/**/logs/
+*.dSYM/
