@@ -1,0 +1,29 @@
+ClrHome
+Disp "AI TUTOR USB","NOT FOR EXAMS"
+Input "Q:",Str7
+ClrHome
+Disp "PENSANDO"
+startTmr→T
+0→I
+Repeat checkTmr(T)≥7 or I≥3000
+I+1→I
+End
+length(Str8)→L
+1→I
+While I≤L
+ClrHome
+For(J,0,6)
+I+16J→K
+If K≤L
+Output(J+1,1,sub(Str8,K,min(16,L-K+1)))
+End
+I+112→I
+If I≤L
+Then
+Output(8,1,"ENTER=MORE")
+Else
+Output(8,1,"ENTER=END")
+End
+Pause 
+End
+ClrHome
