@@ -21,7 +21,7 @@ Built for ShipBA, a hackathon in Buenos Aires, in December 2026.
 
 ![Showing the calculator on the projector at ShipBA](docs/photos/demo.jpg)
 
-This is the demo at ShipBA. The answer on that screen was loaded onto the calculator beforehand, because the live version wasn't ready in time.
+This is the demo at ShipBA. The answer on that screen was loaded onto the calculator beforehand. A live answer hadn't been tried on the calculator yet, and still hasn't.
 
 ## Try it without a calculator
 
