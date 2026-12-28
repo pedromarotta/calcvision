@@ -1,6 +1,6 @@
 # C3 SuperMini text-only Plan B
 
-See `../../docs/validation-plan-b-2026-12-08.md` for exact evidence and limitations. GPL-3.0-only modified TI-32 adaptation; see THIRD_PARTY.md and LICENSE.
+GPL-3.0-only modified TI-32 adaptation; see THIRD_PARTY.md and LICENSE.
 
 Target: ESP32-C3, 4 MB flash, DIO, 160 MHz, USB CDC enabled. Numeric **GPIO4=TRS tip**, **GPIO5=TRS ring**, **GND=TRS sleeve** through an electrically validated bidirectional open-drain interface. Verify tip/ring continuity, never infer cable colors. GPIO4/5 can be external JTAG pins; this build does not enable external JTAG. Avoid straps GPIO2/8/9 (9=BOOT, 8 often LED), native USB GPIO18/19, flash GPIO12–17 and UART GPIO20/21. These are SoC pin constraints, not proof of every clone PCB revision: inspect actual SuperMini before wiring.
 

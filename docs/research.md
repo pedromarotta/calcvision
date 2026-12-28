@@ -6,13 +6,13 @@ Every factual claim cites a URL. **UNVERIFIED** marks anything I could not confi
 
 ---
 
-## (a) Which calculator to buy in Argentina
+## (a) Which calculators have the link port
 
 ### Does the TI-84 Plus CE have the 2.5 mm I/O port? No.
 
 - The original TI-84 Plus CE (2015) dropped the 2.5 mm "I/O" serial port that the TI-84 Plus C Silver Edition had. Only mini-USB remains. https://en.wikipedia.org/wiki/TI-84_Plus_CE_series ; https://en.wikipedia.org/wiki/TI-84_Plus_series
 - So the port was not removed in a later revision. **No CE variant ever had it**: CE, CE-T (2016, EU, adds a Press-to-Test LED), revision M+ (2019, new PCB and flash), CE Python / CE-T Python (2021), or TI-83 Premium CE. The Wikipedia articles describe none of these as restoring it. https://en.wikipedia.org/wiki/TI-84_Plus_CE_series
-- Your belief that "newer CE models removed it" is slightly off. The whole CE line never had it. The last colour TI-84 with the port is the **TI-84 Plus C Silver Edition**. https://github.com/ajcord/WIFI-84 says it supports "calculators with I/O ports, i.e. those up to the TI-84+CSE".
+- The CE line never had it. The last colour TI-84 with the port is the **TI-84 Plus C Silver Edition**. https://github.com/ajcord/WIFI-84 says it supports "calculators with I/O ports, i.e. those up to the TI-84+CSE".
 - People in the community confirm that ArTICL does not reach the CE. "I've seen ArTICL, but that only works for the IO port, which the CE doesn't have" (Cemetech, 2018). https://www.cemetech.net/forum/viewtopic.php?t=14741&start=0
 - In 2026 TI released the **TI-84 Evo**, which has USB-C and moves Python there. The CE Python is reported as discontinued in 2026. https://en.wikipedia.org/wiki/TI-84_Plus_CE_series ; https://education.ti.com/en/products/calculators/graphing-calculators/ti-84-evo . I found no evidence of a 2.5 mm port on the Evo (**UNVERIFIED**, but not expected).
 - Models that do have the 2.5 mm port and work with ArTICL/CBL2: TI-83 Plus, TI-84 Plus, TI-84 Plus SE, TI-84 Plus Silver Edition, TI-84 Plus C SE. ArTICL ships TI-84+CSE variable-type IDs (`VarTypes84PCSE`) in `CBL2.h`. https://github.com/KermMartian/ArTICL/blob/master/CBL2.h
@@ -22,38 +22,7 @@ Every factual claim cites a URL. **UNVERIFIED** marks anything I could not confi
 - It has a 3-pin serial port plus USB. https://www.casio.com/sg/scientific-calculators/product.FX-CG50/
 - The protocol is completely different from TI's: asynchronous UART. Community sources give bit-rate code 5 = 9600 baud with `Send38k`/`Receive38k`. https://classpaddev.github.io/wiki/hardware/serial ; https://community.casiocalc.org/topic/8013-is-fx-cg50-9600-baud-serial-output-possible ; https://cahute.org/topics/protocols/transport.html
 - Arduino projects exist for the fx-9750/9860. fx-CG50 compatibility is only "likely". https://forum.arduino.cc/t/hacked-arduino-casio-calculator-data-logger-new-exploit-for-timed-sensor-readings/1411044
-- ArTICL and CBL2 do not apply here, so we would have to rewrite the link layer. Not recommended with 12 days left.
-
-### MercadoLibre Argentina prices
-
-- Live MercadoLibre pages returned HTTP 403 to both `curl` and the fetch tool. The API also returned 403 (`api.mercadolibre.com/sites/MLA/search`).
-- The figures below come from **search-engine snapshots of listings**, so their dates are unknown. **Re-check on the site before buying.** Some may be stale, especially very cheap used listings.
-- FX rate: **dólar MEP (bolsa) venta ARS 1,659.7 per USD**, 2026-12-01 20:57Z. For reference: oficial venta 1,640, blue venta 1,665, tarjeta 2,132. Source: https://dolarapi.com/v1/dolares
-
-| Model (port?) | Listing snapshot | ARS | ≈USD (MEP) | Source |
-|---|---|---|---|---|
-| TI-84 Plus Silver Edition, new, intl. purchase from USA (port: yes) | "Ti-84 Plus Silver" | 198,329 – 204,399 | 119 – 123 | https://listado.mercadolibre.com.ar/calculadora-ti-84-plus-silver-edition ; https://listado.mercadolibre.com.ar/calculadora-ti-84-plus |
-| TI-84 Plus / Silver Edition, used (port: yes) | various | 10,000 – 40,000 (likely stale) | 6 – 24 | https://listado.mercadolibre.com.ar/calculadora-ti-84-plus-silver-edition |
-| TI-84 Plus C Silver Edition, used (port: yes, colour) | one listing | 25,000 (likely stale) | 15 | same as above |
-| TI-84 Plus CE, local new (port: **no**) | two listings | 149,000 – 226,599 | 90 – 137 | https://listado.mercadolibre.com.ar/ti-84-plus-ce |
-| TI-84 Plus CE, catalogue product page (port: **no**) | MLA24474100 | 568,699 (469,999 before national taxes) | 343 (283) | https://www.mercadolibre.com.ar/calculadora-grafica-en-color-texas-instruments-ti-84-plus-ce/p/MLA24474100 |
-| Casio fx-CG50, new (port: Casio 3-pin) | range | 189,985 – 489,899 (outliers up to 850,039) | 114 – 295 | https://listado.mercadolibre.com.ar/fx-cg50 |
-| Casio fx-CG50, used | one listing | 210,000 | 127 | https://listado.mercadolibre.com.ar/fx-cg50 |
-
-- Availability: international-purchase listings and some local ones show long delivery. One CE listing showed about 19 days, which is **too slow for 13 Dec**. Prefer a local seller with "llega mañana" / pickup in CABA. Delivery time comes from search snapshots (**UNVERIFIED** live).
-
-### Use in IB and Argentine schools
-
-- The IB "Use of calculators in IB DP examinations 2026 – version 1.0" lists as permitted "TI 84 – all models", "TI-83 Plus", and "FX-CG50 / FX-CG50AU / FX-CG20 / Graph 90+E updated to the latest operating system". The copy I read is hosted by a school, not by ibo.org: https://www.lo3.gdynia.pl/wp-content/uploads/2026/05/Use-of-calculators.pdf . TI's IB page: https://education.ti.com/en/resources/test-preparation/acceptance-ib-exams
-- Which models Buenos Aires bilingual/IB schools actually use (St Andrew's, Northlands, Belgrano Day, Lincoln, Ward, Washington, and others): **UNVERIFIED**. I found no published book or supply lists. Guides say that schools usually specify the model. https://www.revisiondojo.com/blog/ib-math-exam-calculator-allowed-models-skills
-- In 2026 the CE/CE Python/Evo is most likely what current students carry. That cannot be verified for BA, so ask a teacher or student contact.
-
-### Recommendation for the 13 Dec demo
-
-1. **Buy 2 × TI-84 Plus or TI-84 Plus Silver Edition (monochrome, 2.5 mm port), used, from a local CABA seller.** This is the exact platform where ArTICL plus an ESP32 is proven: TI-32 (ChromaLock), TI-84_ESP32 (tntren), and the ESP32-C3 messaging project on Cemetech. Budget roughly ARS 40k–120k each (USD 25–75) used. That range is a guess: the snapshots above are stale at the low end and new imports cost about ARS 200k. New intl. imports (~ARS 200k / USD 120) **will likely not arrive in time**.
-2. If you want colour on stage, a used **TI-84 Plus C Silver Edition** also has the port and ArTICL type support. It is a stretch goal; test it before relying on it.
-3. **Do not buy a CE, CE Python, Evo, or fx-CG50 for this demo.** The CE path needs USB host on the ESP32-S3 plus a C program on the calculator (see below), and the Casio path means a new protocol stack.
-4. Also buy or cannibalise a **genuine 2.5 mm TI link cable**, or a 3-conductor 2.5 mm stereo plug. A cheap 4-pole aux cable did *not* work for one ESP32-C3 builder. https://www.cemetech.net/forum/viewtopic.php?p=316551
+- ArTICL and CBL2 do not apply here, so we would have to rewrite the link layer.
 
 ---
 

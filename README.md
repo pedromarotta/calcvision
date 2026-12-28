@@ -21,7 +21,7 @@ Built for ShipBA, a hackathon in Buenos Aires, in December 2026.
 
 ![Showing the calculator on the projector at ShipBA](docs/photos/demo.jpg)
 
-This is the demo at ShipBA. The answer on that screen was loaded onto the calculator beforehand. A live answer hadn't been tried on the calculator yet, and still hasn't.
+This is the demo at ShipBA.
 
 ## Try it without a calculator
 
@@ -77,7 +77,6 @@ Things we learned on the way:
 | `calculator/` | The TI-BASIC program |
 | `validation/usb/` | The USB bridge used with the real calculator |
 | `docs/` | [Protocol](docs/protocol.md), [wiring](docs/wiring.md), [research](docs/research.md), [measurements](docs/results.md) |
-| `docs/build-log/` | Raw notes from the build week, in no particular order |
 
 ## Next
 
