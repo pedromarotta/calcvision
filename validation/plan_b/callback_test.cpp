@@ -21,5 +21,9 @@ int main(){
  mockHTTPCode=-1;worker(nullptr);assert(!reinterpret_cast<Result*>(mockResult)->ok);
  mockHTTPCode=200;mockContentType="application/json";worker(nullptr);assert(!reinterpret_cast<Result*>(mockResult)->ok);
  mockContentType="text/plain";mockBody="<html>";worker(nullptr);assert(!reinterpret_cast<Result*>(mockResult)->ok);
- std::cout<<"Actual sketch callback mock PASS: typed question, S/E/N, page 15, string reply, invalid token/page\n";
+ auto text=[]{return std::string(reinterpret_cast<Result*>(mockResult)->text);};
+ WiFi.mockStatus=0;WiFi.calls="";worker(nullptr);assert(WiFi.calls=="PB");assert(WiFi.txPower==WIFI_POWER_8_5dBm);assert(text()=="WIFI OFFLINE");
+ WiFi.mockTxOk=false;WiFi.txPower=80;WiFi.calls="";worker(nullptr);assert(WiFi.calls=="P");assert(text()=="WIFI TX POWER ERROR");
+ WiFi.mockTxOk=true;WiFi.mockStatus=1;WiFi.calls="";worker(nullptr);assert(WiFi.calls=="");
+ std::cout<<"Actual sketch callback mock PASS: typed question, S/E/N, page 15, string reply, invalid token/page, TX power before begin\n";
 }

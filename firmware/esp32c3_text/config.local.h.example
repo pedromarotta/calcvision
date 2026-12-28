@@ -1,3 +1,5 @@
 #define PLANB_WIFI_SSID "YOUR_2_4GHZ_WIFI"
 #define PLANB_WIFI_PASSWORD "YOUR_WIFI_PASSWORD"
 #define PLANB_SERVER "http://YOUR_MAC_LAN_IP:8787"
+// Optional. Default WIFI_POWER_8_5dBm: a 2026-12-13 bench workaround, cause not established.
+// #define PLANB_WIFI_TX_POWER WIFI_POWER_8_5dBm

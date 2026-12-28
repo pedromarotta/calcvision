@@ -1,6 +1,6 @@
 ClrHome
 Disp "AI TUTOR","NOT FOR EXAMS"
-Pause
+Pause 
 Lbl A
 ClrHome
 Disp "TYPE IN CAPS"
@@ -22,7 +22,7 @@ For(I,1,length(Str1),16)
 Output(1+int((I-1)/16),1,sub(Str1,I,min(16,length(Str1)-I+1)))
 End
 Output(7,1,"ENTER NEXT")
-Pause
+Pause 
 P+1→P
 If P<N
 Then
