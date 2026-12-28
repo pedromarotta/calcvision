@@ -46,10 +46,19 @@ def main(argv=None) -> int:
     ap.add_argument("--keys", help="comma-separated scripted keys, e.g. ENTER,RIGHT,GRAPH,CLEAR")
     a = ap.parse_args(argv)
     provider = "mock" if a.mock else a.provider
+    if provider == "auto":
+        try:
+            provider = vision.available_provider()
+        except RuntimeError as e:
+            sys.exit(f"{e} Or add --mock for a canned answer.")
 
     if a.image:
         hint = Path(a.image).stem
-        get_jpeg = lambda: vision.load_jpeg(a.image)  # noqa: E731
+        try:
+            jpeg = vision.load_jpeg(a.image)
+        except OSError as e:
+            sys.exit(f"Cannot open the image: {e}")
+        get_jpeg = lambda: jpeg  # noqa: E731
     else:
         hint = ""
         get_jpeg = lambda: vision.webcam_jpeg(a.webcam)  # noqa: E731

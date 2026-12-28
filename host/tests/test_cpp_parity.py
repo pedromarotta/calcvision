@@ -6,12 +6,16 @@ from pathlib import Path
 import pytest
 
 from calcvision import formatter as F
-from test_formatter import NASTY
+from test_formatter import MATH, NASTY
 
 ROOT = Path(__file__).resolve().parents[2]
 SRC = [ROOT / "firmware/tests/formatter_cli.cpp", ROOT / "firmware/esp32s3_calcvision/formatter.cpp"]
 
-CASES = NASTY + [
+CASES = NASTY + [raw for raw, _ in MATH] + [
+    "ANS: 1\nY1=x**2+1",
+    "ANS: 1\nY1=|x-2|",
+    "ANS: 1\nY1=1½x",
+    "ANS: 1\nY1=x^2 + 2 1/2",
     "1) x^2 - 5x + 6 = 0\n2) Factor: (x-2)(x-3)=0\nANS: x=2 or x=3\nY1=x^2-5x+6",
     "1) u=0, a=9.8 m/s^2, t=3 s\n2) s=ut+(1/2)at^2\nANS: s=44.1 m",
     "Use \\dfrac{1}{2}mv^{2} and \\sqrt{2gh}; v ≈ 4.4 m/s\nY1 = e^(-x)sin(x)",

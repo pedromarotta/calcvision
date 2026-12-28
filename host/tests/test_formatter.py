@@ -41,6 +41,45 @@ def test_prime_becomes_d_prefix():
     assert F.normalize("u'=6x, f'(x)=2") == "du=6x, df(x)=2"
 
 
+MATH = [  # raw, exact normalize() output; test_cpp_parity.py runs the same raw strings
+    ("3*x^2\n* cos(x)", "3*x^2\n* cos(x)"),
+    ("- item\n  *   item", "- item\n* item"),
+    ("x**2 + 1", "x^2 + 1"),
+    ("x**2 + y**2", "x^2 + y^2"),
+    ("(x+1)**2", "(x+1)^2"),
+    ("x**-1 and x ** 2", "x^-1 and x ^ 2"),
+    ("\\pi**2 + θ**2", "pi^2 + theta^2"),
+    ("**Factor**(x-2)", "Factor(x-2)"),
+    ("**Step 1:** x**2", "Step 1: x^2"),
+    ("**open\nx**2", "open\nx^2"),
+    ("x¹⁰ + 10⁻³ + x²", "x^(10) + 10^(-3) + x^2"),
+    ("y''+y=0, f''(x)=2, u'=1", "d2y+y=0, d2f(x)=2, du=1"),
+    ("1)**Factor** x", "1)Factor x"),
+    ("The rule**s** are", "The rules are"),
+    ("x**n + 1", "x^n + 1"),
+    ("|x-3| = 5", "abs(x-3) = 5"),
+    ("ln|x| + C", "ln abs(x) + C"),
+    ("|2-|x|| = |-5|", "abs(2-abs(x)) = abs(-5)"),
+    ("x=2 | |y|", "x=2 y"),  # odd
+    ("P(A|B) = P(B|A)", "P(A B) = P(B A)"),
+    ("1½ + ½", "1 1/2 + 1/2"),
+    ("\\sqrt[3]{8} + \\sqrt{4}", "cbrt(8) + sqrt(4)"),
+]
+
+
+@pytest.mark.parametrize("raw,out", MATH)
+def test_math_is_not_changed(raw, out):
+    assert F.normalize(raw) == out
+
+
+def test_python_power_in_plot_line():
+    assert F.format_answer("ANS: 1\nY1=x**2+1", 22) == ([["ANS: 1"]], "X^2+1")
+
+
+def test_bars_in_plot_line():
+    assert F.format_answer("ANS: 1\nY1=|x-2|", 22) == ([["ANS: 1"]], "abs(X-2)")
+
+
 def test_wrap_is_word_aware():
     assert F.wrap_line("the quick brown fox jumps over", 10) == ["the quick", "brown fox", "jumps over"]
 
@@ -72,6 +111,7 @@ def test_plot_line_extracted_and_normalized():
 @pytest.mark.parametrize("expr,ok", [
     ("x^2-5x+6", "X^2-5X+6"), ("sin(x)/x", "sin(X)/X"), ("e^(-x)", "e^(-X)"),
     ("y^2", None), ("x=3", None), ("sin(x", None), ("foo(x)", None),
+    ("x^2+2 1/2", None), ("2 x + 1", "2X+1"),
 ])
 def test_normalize_plot(expr, ok):
     assert F.normalize_plot(expr) == ok

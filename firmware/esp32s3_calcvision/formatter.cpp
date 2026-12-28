@@ -2,6 +2,7 @@
 #include "formatter.h"
 
 #include <cctype>
+#include <cstdint>
 #include <cstring>
 
 namespace cv {
@@ -29,11 +30,11 @@ std::string trim(const std::string& s) {
   return s.substr(a, b - a + 1);
 }
 
-Lines splitLines(const std::string& s) {
+Lines split(const std::string& s, char sep) {
   Lines out;
   size_t start = 0;
   while (true) {
-    size_t nl = s.find('\n', start);
+    size_t nl = s.find(sep, start);
     if (nl == std::string::npos) { out.push_back(s.substr(start)); break; }
     out.push_back(s.substr(start, nl - start));
     start = nl + 1;
@@ -41,14 +42,18 @@ Lines splitLines(const std::string& s) {
   return out;
 }
 
-std::string joinLines(const Lines& lines) {
+Lines splitLines(const std::string& s) { return split(s, '\n'); }
+
+std::string join(const Lines& lines, char sep) {
   std::string out;
   for (size_t i = 0; i < lines.size(); ++i) {
-    if (i) out += '\n';
+    if (i) out += sep;
     out += lines[i];
   }
   return out;
 }
+
+std::string joinLines(const Lines& lines) { return join(lines, '\n'); }
 
 // Read a {...} group starting at s[i]=='{' (no nesting inside). Returns end index past '}'.
 bool readGroup(const std::string& s, size_t i, std::string& inner, size_t& end) {
@@ -91,13 +96,17 @@ std::string structural(const std::string& s) {
       }
       if (cmd == "sqrt") {
         size_t k = j;
+        const char* fn = "sqrt(";
         while (k < s.size() && s[k] == ' ') ++k;
-        if (k < s.size() && s[k] == '[') {  // \sqrt[n]{x}: index dropped like the Python
+        if (k < s.size() && s[k] == '[') {  // \sqrt[3]{x} is cbrt; any other index is dropped like the Python
           size_t close = s.find(']', k);
-          if (close != std::string::npos) k = close + 1;
+          if (close != std::string::npos) {
+            if (trim(s.substr(k + 1, close - k - 1)) == "3") fn = "cbrt(";
+            k = close + 1;
+          }
         }
         if (readGroup(s, k, a, e1)) {
-          out += "sqrt(" + a + ")";
+          out += fn + a + ")";
           i = e1;
           continue;
         }
@@ -235,10 +244,16 @@ const char* unicodeMap(uint32_t cp) {
 
 std::string mapUnicode(const std::string& s) {
   std::string out;
+  std::string sup;  // pending run of superscripts: one exponent, 10^(-3)
+  auto flushSup = [&] {
+    if (sup.size() > 1) out += "^(" + sup + ")";
+    else if (!sup.empty()) out += sup == "-" ? sup : "^" + sup;
+    sup.clear();
+  };
   size_t i = 0;
   while (i < s.size()) {
     unsigned char c = static_cast<unsigned char>(s[i]);
-    if (c < 0x80) { out += s[i++]; continue; }
+    if (c < 0x80) { flushSup(); out += s[i++]; continue; }
     uint32_t cp = 0;
     int n = 0;
     if ((c & 0xE0) == 0xC0) { cp = c & 0x1F; n = 1; }
@@ -246,20 +261,76 @@ std::string mapUnicode(const std::string& s) {
     else if ((c & 0xF8) == 0xF0) { cp = c & 0x07; n = 3; }
     else { ++i; continue; }
     if (i + n >= s.size()) break;  // truncated sequence
+    const bool afterDigit = i > 0 && s[i - 1] >= '0' && s[i - 1] <= '9';
     for (int k = 1; k <= n; ++k)
       cp = (cp << 6) | (static_cast<unsigned char>(s[i + k]) & 0x3F);
     i += n + 1;
     const char* r = unicodeMap(cp);
+    if (r && r[0] == '^') { sup += r[1]; continue; }
+    if (cp == 0x207B) { sup += '-'; continue; }
+    flushSup();
+    if (afterDigit && cp >= 0x00BC && cp <= 0x00BE) out += ' ';  // 1½ is 1 1/2, not 11/2
     if (r) out += r;  // unknown non-ASCII is dropped
   }
+  flushSup();
   return out;
+}
+
+// "**" is a power in x**2 and x ** 2; otherwise it is a Markdown bold marker and is dropped.
+// After a letter, digit or ")", an exponent is a digit, "(", "-" or one letter: "1)**Factor**" is bold.
+std::string stars(const std::string& s) {
+  std::string out;
+  bool bold = false;
+  for (size_t i = 0; i < s.size(); ++i) {
+    if (s[i] == '\n') bold = false;
+    if (s.compare(i, 2, "**") != 0) { out += s[i]; continue; }
+    const char prev = i > 0 ? s[i - 1] : '\0';
+    const char next = i + 2 < s.size() ? s[i + 2] : '\0';
+    const bool oneLetter = isAlpha(next) && !(i + 3 < s.size() && isAlpha(s[i + 3])) &&
+                           s.compare(i + 3, 2, "**") != 0;
+    const bool exponent = oneLetter || (isAlnum(next) && !isAlpha(next)) || next == '(' || next == '-';
+    if (!bold && (((isAlnum(prev) || prev == ')') && exponent) || (prev == ' ' && next == ' ')))
+      out += '^';
+    else
+      bold = !bold;
+    ++i;
+  }
+  return out;
+}
+
+// False for text that cannot be all of what is between two bars: empty, "2-", "B)=P(B".
+bool isWhole(const std::string& expr) {
+  int depth = 0;
+  for (char c : expr) {
+    depth += (c == '(') - (c == ')');
+    if (depth < 0) return false;
+  }
+  return depth == 0 && !expr.empty() && !std::strchr("+-*/^=", expr.back());
+}
+
+// |x-3| -> abs(x-3). A bar with no partner, as in an odd count or P(A|B), becomes a space.
+std::string bars(const std::string& line) {
+  Lines parts = split(line, '|');
+  const bool odd = parts.size() % 2 == 0;
+  Lines open = {parts[0]};  // after the first: the text after each bar still waiting for its partner
+  for (size_t i = 1; i < parts.size(); ++i) {
+    const std::string inner = trim(open.back());
+    if (!odd && open.size() > 1 && isWhole(inner)) {
+      open.pop_back();
+      std::string& before = open.back();
+      if (!before.empty() && isAlpha(before.back())) before += ' ';  // ln|x| -> ln abs(x)
+      before += "abs(" + inner + ")" + parts[i];
+    } else {
+      open.push_back(parts[i]);
+    }
+  }
+  return join(open, ' ');
 }
 
 const char* asciiFix(char c) {
   switch (c) {
     case '"': case '\'': case '`': case '\\': case '$': return "";
     case '_': case '\t': return " ";
-    case '|': return "abs";
     case '&': return "and";
     case '@': return "at";
     case '#': return "no.";
@@ -277,13 +348,12 @@ std::string normalize(const std::string& text) {
   replaceAll(t, "\r\n", "\n");
   replaceAll(t, "\r", "\n");
 
-  // Markdown: code fences, bold, headings, bullets.
+  // Markdown: code fences, headings, bullets (bold is handled by stars() below).
   for (size_t p; (p = t.find("```")) != std::string::npos;) {
     size_t e = p + 3;
     while (e < t.size() && isAlpha(t[e])) ++e;
     t.erase(p, e - p);
   }
-  replaceAll(t, "**", "");
   replaceAll(t, "__", "");
   Lines ls = splitLines(t);
   for (std::string& l : ls) {
@@ -299,7 +369,7 @@ std::string normalize(const std::string& text) {
     if (b != std::string::npos && (l[b] == '-' || l[b] == '*') && b + 1 < l.size() &&
         (l[b + 1] == ' ' || l[b + 1] == '\t')) {
       size_t r = l.find_first_not_of(" \t", b + 1);
-      l = "- " + (r == std::string::npos ? std::string() : l.substr(r));
+      l = std::string(1, l[b]) + " " + (r == std::string::npos ? std::string() : l.substr(r));
     }
   }
   t = joinLines(ls);
@@ -315,20 +385,28 @@ std::string normalize(const std::string& text) {
 
   t = mapUnicode(t);
 
-  // Derivative prime: u' -> du (no apostrophe token on the TI).
+  // Derivative prime: u' -> du, y'' -> d2y (no apostrophe token on the TI).
   {
     std::string o;
     for (size_t i = 0; i < t.size(); ++i) {
       if (isAlpha(t[i]) && i + 1 < t.size() && t[i + 1] == '\'') {
+        const char letter = t[i];
+        int order = 0;
+        while (i + 1 < t.size() && t[i + 1] == '\'') { ++i; ++order; }
         o += 'd';
-        o += t[i];
-        while (i + 1 < t.size() && t[i + 1] == '\'') ++i;
+        if (order > 1) o += std::to_string(order);
+        o += letter;
       } else {
         o += t[i];
       }
     }
     t = o;
   }
+
+  t = stars(t);
+  ls = splitLines(t);
+  for (std::string& l : ls) l = bars(l);
+  t = joinLines(ls);
 
   // Charset filter.
   {
@@ -418,7 +496,14 @@ Pages paginate(const Lines& lines, int perPage) {
 
 bool normalizePlot(const std::string& expr, std::string& out) {
   std::string e;
-  for (char c : expr) if (c != ' ' && c != '\t') e += c;
+  const auto isNumber = [](char c) { return c == '.' || (c >= '0' && c <= '9'); };
+  bool gap = false;
+  for (char c : expr) {
+    if (c == ' ' || c == '\t') { gap = true; continue; }
+    if (gap && !e.empty() && isNumber(e.back()) && isNumber(c)) return false;  // 1 1/2 would become 11/2
+    gap = false;
+    e += c;
+  }
   replaceAll(e, "**", "^");
   std::string r;
   for (size_t i = 0; i < e.size(); ++i) {

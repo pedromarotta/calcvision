@@ -27,6 +27,11 @@ FUNCS: dict[str, int] = {
 }
 NEG = 0xB0  # TI negation token (unary minus)
 
+# Keys a person can press in a question. Never sent, so not mirrored in charset.h.
+DECODE_ONLY: dict[int, str] = {
+    0x0D: "^2", 0x0F: "^3", 0x0C: "^-1", 0xC3: "asin(", 0xC5: "acos(", 0xC7: "atan(",
+}
+
 
 def _lower_bytes(ch: str) -> bytes:
     """Lowercase letters are 0xBB-prefixed tokens; 0xBBBB is skipped."""
@@ -59,7 +64,7 @@ def encode_page(lines: list[str], width: int, lowercase: bool = False) -> bytes:
     return bytes(out)
 
 
-_REV = {v: k for k, v in SINGLE.items()}
+_REV = {v: k for k, v in SINGLE.items()} | DECODE_ONLY
 _REV_FUNCS = {v: k for k, v in FUNCS.items()}
 _REV_LOWER = {v[1]: k for k, v in LOWER.items()}
 

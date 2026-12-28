@@ -9,6 +9,25 @@ Built for ShipBA, a hackathon in Buenos Aires, in December 2026.
   <img src="docs/photos/bench.jpg" width="42.5%" alt="The calculator opened on a table, with an ESP board sitting in the battery side of the case">
 </p>
 
+<img src="host/test_images/quadratic_photo.jpg" width="45%" alt="Test image of the problem: solve x^2 - 5x + 6 = 0">
+
+```
++----------------------+
+|AI TUTOR           1/2|
+|1. FACTORING RULE     |
+|2. FIND 2 NUMBERS THAT|
+|MULTIPLY TO 6 AND     |
+|ADD TO -5: -2 AND -3  |
+|3. (X - 2)*(X - 3) = 0|
+|4. ZERO PRODUCT RULE  |
+|5. X - 2 = 0 OR       |
+|X - 3 = 0             |
+|<> PAGE GRAPH CLEAR   |
++----------------------+
+```
+
+A generated test image goes in, and this comes out: page 1 of 2 of a real Gemini answer, on the simulator's screen, not on the calculator itself.
+
 ## What works today
 
 | Piece | Status |
@@ -25,16 +44,26 @@ This is the demo at ShipBA.
 
 ## Try it without a calculator
 
+Needs Python 3.10 or newer.
+
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
-.venv/bin/python -m pytest
 
-# a virtual calculator on a simulated link cable
+# a virtual calculator on a simulated link cable. The answer is canned, so no key needed
+# Enter takes the photo, g draws the graph, q quits
 .venv/bin/python host/simulator.py --image host/test_images/derivative.png --mock
 
-# a real answer, the way the calculator would show it
+# a real answer, the way the calculator would show it. Needs a key or the claude command
 .venv/bin/python validation/usb/bridge.py ask "2*X+6=10"
+
+# your own photo, JPEG or PNG. Also needs a key or the claude command
+.venv/bin/python host/simulator.py --image your_photo.jpg
+
+# run the tests
+.venv/bin/python -m pytest
 ```
+
+The `ask` command prints something like this:
 
 ```
 Q: 2*X+6=10
@@ -47,7 +76,7 @@ BOTH SIDES
 ANS: X=2
 ```
 
-Real answers need `GEMINI_API_KEY`, `ANTHROPIC_API_KEY` or `OPENAI_API_KEY`, from the environment or the macOS Keychain. Without a key it falls back to the `claude` command if you have it installed.
+Real answers need `GEMINI_API_KEY`, `ANTHROPIC_API_KEY` or `OPENAI_API_KEY`, from the environment or the macOS Keychain. Without a key it falls back to the `claude` command if you have it installed. With neither, it stops and tells you.
 
 To use a real calculator over USB, see [validation/usb](validation/usb/README.md).
 
@@ -62,7 +91,7 @@ The calculator runs plain TI-BASIC, with no jailbreak. The board pretends to be 
 
 Things we learned on the way:
 
-- The screen is 16 characters by 8 lines. Most of the work is making an answer fit, not getting one.
+- The screen is 16 characters by 8 lines. Most of the work is making an answer fit, not getting one. AITUTOR uses the small graph font, which fits about 22, so the simulator screen is wider.
 - The formatter exists twice, in Python and C++, and the tests check that both give the same bytes.
 - `Pause` and `Pause ` (with a space) are different to the tokenizer. The wrong one compiles fine and crashes on the calculator.
 - One ESP32-C3 wouldn't join Wi-Fi until we *lowered* its transmit power to 8.5 dBm. We still don't know why.
@@ -74,8 +103,10 @@ Things we learned on the way:
 |---|---|
 | `host/` | Python: photo to answer, the formatter, the simulator, tests |
 | `firmware/` | Arduino sketches for the ESP32-S3, ESP32-CAM and ESP32-C3 |
-| `calculator/` | The TI-BASIC program |
-| `validation/usb/` | The USB bridge used with the real calculator |
+| `calculator/` | AITUTOR, the TI-BASIC program for the camera board, which is not wired in yet |
+| `validation/usb/` | The USB bridge, plus AIASK and AIREAD, the programs used on the real calculator |
+| `validation/plan_a`, `validation/plan_b` | Offline checks for the ESP32-CAM and ESP32-C3 boards. `plan_b` also holds the mock server |
+| `shared/` | The prompt and the certificates |
 | `docs/` | [Protocol](docs/protocol.md), [wiring](docs/wiring.md), [research](docs/research.md), [measurements](docs/results.md) |
 
 ## Next

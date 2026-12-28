@@ -6,12 +6,13 @@
   bridge.py once --live   same, but a real model answers (GEMINI_API_KEY, or the `claude` CLI)
   bridge.py ask "2*X+6=10"   print what a real model's answer looks like on the TI, no calculator
   bridge.py watch     poll Str7 every ~1 s and answer each new question (Ctrl-C to stop)
+  bridge.py watch --live  same, but a real model answers
   bridge.py demo      preload the fixed DEMO_ANSWER into Str8 (staged demo: AIASK shows it right after the question)
   bridge.py selftest  offline encode/decode checks, no calculator
 
 The calculator must be idle on the home screen during a transfer (no program running).
 Str7/Str8 are reserved for this demo; the bridge only ever replaces Str8 (and AIASK/AIREAD
-with --reinstall). Run with build/.venv/bin/python (tivars).
+with --reinstall). Run with .venv/bin/python (tivars).
 """
 import os, re, subprocess, sys, tempfile, time, urllib.parse, urllib.request
 from pathlib import Path
@@ -22,7 +23,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1] / "host"))
 from calcvision.charset import decode, encode_page  # noqa: E402
 from calcvision.formatter import format_answer, wrap  # noqa: E402
-from calcvision.vision import solve  # noqa: E402
+from calcvision.vision import available_provider, solve  # noqa: E402
 
 TIUSB = HERE / "build" / "tiusb"
 SERVER = os.environ.get("PLANB_URL", "http://127.0.0.1:8787")
@@ -30,7 +31,13 @@ WIDTH, MAX_LINES = 16, 96  # 96 lines = ~14 screens; Str8 stays ~1.5 KB of the T
 QUESTION_OK = re.compile(r"^[ A-Z0-9()+*/^=<>.,:\-]{1,240}$")  # same contract as server.mjs
 
 
+def need_tiusb():
+    if not TIUSB.exists():
+        raise RuntimeError("tiusb is not built. Run validation/usb/build.sh first.")
+
+
 def tiusb(*args):
+    need_tiusb()
     r = subprocess.run([str(TIUSB), *args], capture_output=True, text=True)
     noise = ("CRITICAL", "ticables-WARNING", "libusb: warning")
     err = "\n".join(l for l in r.stderr.splitlines() if l.strip() and not any(n in l for n in noise))
@@ -40,7 +47,8 @@ def tiusb(*args):
 
 
 def question_text(tokens: bytes) -> str:
-    return "".join(decode(tokens)).replace("~", "-").strip()  # ~ = TI negation token
+    """Uppercase, so the calculator's own keys (sin(, sqrt(, pi) pass QUESTION_OK."""
+    return "".join(decode(tokens)).replace("~", "-").strip().upper()  # ~ = TI negation token
 
 
 GREETINGS = {"HOLA", "BUENAS", "BUEN DIA", "HI", "HELLO"}
@@ -53,11 +61,8 @@ DEMO_ANSWER = ("SIN<=1, ASI QUE\n-100<=X<=100.\nX>0: 1 CORTE EN\n(0,PI) Y 2 EN\n
 
 
 def greeting(question: str):
-    """Letters-only input (a greeting or a name) gets a local demo greeting, not the MOCK."""
-    if not re.fullmatch(r"[A-Z ]{1,24}", question):
-        return None
-    who = "" if question in GREETINGS else f" {question}"
-    return f"HOLA{who}! COMO VA? CON QUE TE PUEDO AYUDAR?"
+    """A plain greeting is answered here; None means the question goes to the model."""
+    return "HOLA! COMO VA? CON QUE TE PUEDO AYUDAR?" if question in GREETINGS else None
 
 
 def answer_tokens(question: str, body: str, echo=True) -> bytes:
@@ -73,11 +78,15 @@ def ask_mock(question: str) -> str:
                 return "BAD RESPONSE TYPE"
             return r.read(2048).decode("ascii")
     except Exception as e:  # shown on the TI, never a stack trace
+        if isinstance(getattr(e, "reason", None), ConnectionRefusedError):
+            print("the mock server is not running. Start it in another terminal: "
+                  "node validation/plan_b/server.mjs", file=sys.stderr)
         return f"SERVER ERROR {getattr(e, 'code', '')}".strip()
 
 
 def ask_live(question: str) -> str:
     """Draw the question on a white image, so it goes through the same path as a photo."""
+    provider = available_provider()  # outside the try: no model at all must stop, not become an answer
     from io import BytesIO
     from PIL import Image, ImageDraw, ImageFont
     font = ImageFont.load_default(40)
@@ -86,7 +95,7 @@ def ask_live(question: str) -> str:
     ImageDraw.Draw(img).text((40, 30), text, fill="black", font=font)
     buf = BytesIO(); img.save(buf, "JPEG", quality=90)
     try:
-        pages, _ = format_answer(solve(buf.getvalue()).text, WIDTH)
+        pages, _ = format_answer(solve(buf.getvalue(), provider).text, WIDTH)
         return "\n".join(line for page in pages for line in page)
     except Exception as e:  # shown on the TI, never a stack trace
         print("live answer failed:", e, file=sys.stderr)
@@ -101,37 +110,56 @@ def read_question() -> bytes:
         return bytes(s.data)
 
 
+def pick_ask(live):
+    if live:
+        available_provider()  # raises before the calculator is touched
+    return ask_live if live else ask_mock
+
+
 def once(live=False):
-    answer(read_question(), ask_live if live else ask_mock)
+    ask = pick_ask(live)
+    put_answer(answer(read_question(), ask))
 
 
-def watch():
+def watch(live=False):
     # shortcut: the same question typed twice in a row is not re-answered (Str7 unchanged).
-    last = None
-    while last is None:
-        try: last = read_question()
-        except RuntimeError: time.sleep(1)  # TI busy (program running) or Str7 missing yet
-    print("watching Str7; current question already answered:", repr(question_text(last)), flush=True)
+    ask = pick_ask(live)
+    need_tiusb()  # the loop retries RuntimeError, and this one never fixes itself
+    last = shown = ready = None  # ready: (question, its answer), kept so a failed write does not ask again
     while True:
         try:
             q = read_question()
-            if q != last:
-                answer(q); last = q
+            if last is None:
+                print("watching Str7; skipping the question already there:", repr(question_text(q)), flush=True)
+            elif q != last:
+                if ready is None or ready[0] != q:
+                    ready = q, answer(q, ask)
+                put_answer(ready[1])
                 print(">>> ANSWER READY - on the TI run PRGM AIREAD", flush=True)
-        except RuntimeError as e:
-            print("waiting (TI busy):", str(e).splitlines()[-1][:80], flush=True)
+            last, shown = q, None
+        except RuntimeError as e:  # not connected, program running, or Str7 missing yet
+            why = str(e).splitlines()[-1].split("): ", 1)[-1][:80]  # drop the command: its temp path changes
+            if why != shown:
+                print("waiting for the calculator:", why, flush=True)
+            shown = why
+            if last is None and "0 variables named Str7" in str(e):
+                last = b""  # no question at the start, so the first one to show up gets an answer
         time.sleep(1)
 
 
-def answer(tokens: bytes, ask=ask_mock):
+def answer(tokens: bytes, ask=ask_mock) -> bytes:
+    question = question_text(tokens)
+    print("question from TI:", repr(question), flush=True)
+    hello = greeting(question)
+    body = hello or (ask(question) if QUESTION_OK.match(question) else
+                     "UNSUPPORTED CHARACTERS. USE A-Z 0-9 ( ) + - * / ^ = < > . , :")
+    print("answer:", repr(body))
+    return answer_tokens(question, body, echo=not hello)
+
+
+def put_answer(data: bytes):
     with tempfile.TemporaryDirectory() as d:
-        question = question_text(tokens)
-        print("question from TI:", repr(question), flush=True)
-        hello = greeting(question)
-        body = hello or (ask(question) if QUESTION_OK.match(question) else
-                         "UNSUPPORTED CHARACTERS. USE A-Z 0-9 ( ) + - * / ^ = < > . , :")
-        print("answer:", repr(body))
-        a = TIString(name="Str8"); a.data = answer_tokens(question, body, echo=not hello)
+        a = TIString(name="Str8"); a.data = data
         out = Path(d) / "Str8.8xs"; a.save(str(out))
         print(tiusb("put", str(out), "--overwrite", "Str8").strip(),
               f"{len(a.data)} tokens, {len(a.data) // WIDTH} lines, {-(-len(a.data) // (WIDTH * 7))} screens")
@@ -158,6 +186,7 @@ def demo():
 
 
 def install(reinstall=False):
+    need_tiusb()  # also means build/ exists for the .8xp files
     for name in ("AIASK", "AIREAD"):
         p = build_program(name)
         path = HERE / "build" / f"{name}.8xp"; p.save(str(path))
@@ -174,10 +203,16 @@ def selftest():
     lines = ["".join(decode(t[i:i + WIDTH])) for i in range(0, len(t), WIDTH)]
     assert " ".join(lines).split() == ("Q: 2+2 MOCK ONLY. " + "WORD " * 40).split()  # no word split across lines
     assert not QUESTION_OK.match("solve x") and QUESTION_OK.match("2+2")
-    assert greeting("LOLA") == "HOLA LOLA! COMO VA? CON QUE TE PUEDO AYUDAR?"
-    assert greeting("HOLA").startswith("HOLA! ") and greeting("2*X+6=10") is None
-    g = answer_tokens("LOLA", greeting("LOLA"), echo=False)
-    assert "".join(decode(g)).split() == greeting("LOLA").split()  # ! and ? are TI tokens
+    for typed, text in (("sin(X)=0", "SIN(X)=0"), ("sqrt(16)", "SQRT(16)"), ("X²=4", "X^2=4"), ("ln(X)=1", "LN(X)=1"),
+                        ("cos(X)=0", "COS(X)=0"), ("tan(X)=1", "TAN(X)=1"), ("log(X)=2", "LOG(X)=2"), ("2*pi", "2*PI")):
+        k = TIString(); k.load_string(typed, model=TI_84P)  # one token per key, as the TI stores it
+        assert question_text(bytes(k.data)) == text and QUESTION_OK.match(text), typed
+    m = TIString(); m.load_string("[A]", model=TI_84P)  # the matrix key, not three characters
+    assert not QUESTION_OK.match(question_text(bytes(m.data)))
+    assert greeting("HOLA") == "HOLA! COMO VA? CON QUE TE PUEDO AYUDAR?"
+    assert all(greeting(q) is None for q in ("2*X+6=10", "PYTHAGORAS", "WHAT IS A LIMIT"))
+    g = answer_tokens("HOLA", greeting("HOLA"), echo=False)
+    assert ["".join(decode(g[i:i + WIDTH])).rstrip() for i in range(0, len(g), WIDTH)] == wrap(greeting("HOLA"), WIDTH)  # ! and ? are TI tokens
     for name in ("AIASK", "AIREAD"):
         build_program(name)
     from calcvision.charset import SINGLE
@@ -191,12 +226,15 @@ def selftest():
 
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else ""
-    if cmd == "once": once("--live" in sys.argv)
-    elif cmd == "ask" and len(sys.argv) > 2:
-        t = answer_tokens(sys.argv[2], ask_live(sys.argv[2]))
-        print("\n".join("".join(decode(t[i:i + WIDTH])) for i in range(0, len(t), WIDTH)))
-    elif cmd == "watch": watch()
-    elif cmd == "demo": demo()
-    elif cmd == "install": install("--reinstall" in sys.argv)
-    elif cmd == "selftest": selftest()
-    else: sys.exit(__doc__)
+    try:
+        if cmd == "once": once("--live" in sys.argv)
+        elif cmd == "ask" and len(sys.argv) > 2:
+            t = answer_tokens(sys.argv[2], ask_live(sys.argv[2]))
+            print("\n".join("".join(decode(t[i:i + WIDTH])) for i in range(0, len(t), WIDTH)))
+        elif cmd == "watch": watch("--live" in sys.argv)
+        elif cmd == "demo": demo()
+        elif cmd == "install": install("--reinstall" in sys.argv)
+        elif cmd == "selftest": selftest()
+        else: sys.exit(__doc__)
+    except RuntimeError as e:
+        sys.exit(str(e))

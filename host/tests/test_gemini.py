@@ -143,6 +143,14 @@ def test_auto_prefers_gemini(monkeypatch):
     assert vision.available_provider() == "anthropic"
 
 
+def test_no_provider_raises_instead_of_mocking(monkeypatch):
+    monkeypatch.setattr(vision, "get_key", lambda name: None)
+    monkeypatch.setattr(vision.shutil, "which", lambda name: None)
+    with pytest.raises(RuntimeError, match="No model available"):
+        vision.available_provider()
+    assert vision.solve(JPEG, provider="mock").provider == "mock"
+
+
 def test_solve_dispatch_and_model_override(monkeypatch):
     got = {}
     monkeypatch.setattr(vision, "solve_gemini",

@@ -2,7 +2,7 @@
 
 ## Test suite
 
-`.venv/bin/python -m pytest` runs **226 tests, all passing**:
+`.venv/bin/python -m pytest` runs **348 tests, all passing**:
 - **Formatter:** no non-ASCII, no LaTeX or backslashes, every line within the width at 16, 22, 24 and 26 columns, word-aware wrapping, long-token breaks, pagination, Y1 extraction.
 - **Token table:** checked against TI's tokenizer through tivars, including lowercase and function tokens.
 - **Link layer:** TI real BCD encoding, DBUS packets and checksums, simulated Send/Get exchanges.

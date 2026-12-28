@@ -57,8 +57,8 @@ def get_key(name: str) -> str | None:
 
 def load_jpeg(path: str | Path) -> bytes:
     """Read an image, downscale to MAX_SIDE, return JPEG bytes."""
-    from PIL import Image
-    img = Image.open(path)
+    from PIL import Image, ImageOps
+    img = ImageOps.exif_transpose(Image.open(path))  # phones store the photo sideways plus a rotation tag
     img = img.convert("RGB")
     img.thumbnail((MAX_SIDE, MAX_SIDE))
     buf = io.BytesIO()
@@ -248,7 +248,7 @@ def solve_claude_cli(jpeg: bytes, timeout: int = 240) -> str:
 
 MOCK_ANSWERS = {
     "quadratic": "1) x^2 - 5x + 6 = 0\n2) Factor: (x-2)(x-3)=0\n3) Each factor = 0\nANS: x=2 or x=3\nY1=X^2-5X+6",
-    "derivative": "1) f(x)=3x^2 sin(x)\n2) Product rule: (uv)'=u'v+uv'\n3) u=3x^2, u'=6x\n4) v=sin(x), v'=cos(x)\nANS: f'(x)=6x sin(x)+3x^2 cos(x)\nY1=6Xsin(X)+3X^2cos(X)",
+    "derivative": "1) f(x)=3x^2 sin(x)\n2) Product rule: d/dx(u*v)=u*dv+v*du\n3) u=3x^2, du=6x\n4) v=sin(x), dv=cos(x)\nANS: df/dx=6x sin(x)+3x^2 cos(x)\nY1=6Xsin(X)+3X^2cos(X)",
     "integral": "1) int(2x+1,x,0,3)\n2) Antiderivative: x^2+x\n3) (9+3)-(0+0)\nANS: 12",
     "kinematics": "1) u=0, a=9.8 m/s^2, t=3 s\n2) s=ut+(1/2)at^2\n3) s=0+0.5*9.8*9\nANS: s=44.1 m",
 }
@@ -270,7 +270,8 @@ def available_provider() -> str:
         return "openai"
     if shutil.which("claude"):
         return "claude-cli"
-    return "mock"
+    raise RuntimeError("No model available. Set GEMINI_API_KEY, ANTHROPIC_API_KEY or OPENAI_API_KEY, "
+                       "or install the claude command.")
 
 
 def solve(jpeg: bytes, provider: str = "auto", hint: str = "", **kw) -> Result:

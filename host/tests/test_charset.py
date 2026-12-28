@@ -38,6 +38,12 @@ def test_negation_token():
     assert ti_bytes("~") == bytes([C.NEG])
 
 
+def test_decode_only_tokens_match_tivars():
+    src = {"^2": "²", "^3": "³", "^-1": "⁻¹", "asin(": "sin⁻¹(", "acos(": "cos⁻¹(", "atan(": "tan⁻¹("}
+    assert {t: ti_bytes(src[t]) for t in C.DECODE_ONLY.values()} == {t: bytes([b]) for b, t in C.DECODE_ONLY.items()}
+    assert C.decode(bytes(C.DECODE_ONLY)) == list(C.DECODE_ONLY.values())  # one list entry per token
+
+
 def test_page_roundtrip_fixed_width():
     lines = ["ANS: X=2 OR X=3", "", "Y=(A+B)/2"]
     data = C.encode_page(lines, 22)

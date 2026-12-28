@@ -37,10 +37,16 @@ def main(argv=None) -> int:
     a = ap.parse_args(argv)
     provider = "mock" if a.mock else a.provider
     if provider == "auto":
-        provider = vision.available_provider()
+        try:
+            provider = vision.available_provider()
+        except RuntimeError as e:
+            sys.exit(f"{e} Or add --mock for a canned answer.")
     print(f"provider: {provider}", file=sys.stderr)
 
-    jobs = [(p, Path(p).stem, vision.load_jpeg(p)) for p in a.images]
+    try:
+        jobs = [(p, Path(p).stem, vision.load_jpeg(p)) for p in a.images]
+    except OSError as e:
+        sys.exit(f"Cannot open the image: {e}")
     if a.webcam is not None:
         jobs.append(("webcam", "", vision.webcam_jpeg(a.webcam)))
     if not jobs:

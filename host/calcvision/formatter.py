@@ -44,7 +44,7 @@ UNICODE_MAP = {
 
 # ASCII the calculator can't show -> nearest safe text.
 ASCII_FIX = {
-    '"': "", "'": "", "`": "", "_": " ", "\\": "", "|": "abs", "&": "and",
+    '"': "", "'": "", "`": "", "_": " ", "\\": "", "&": "and",
     "@": "at", "#": "no.", "$": "", "%": "pct", ";": ",", "~": "~",
     "\t": " ",
 }
@@ -60,7 +60,53 @@ def _frac(m: re.Match) -> str:
 
 
 def _sqrt(m: re.Match) -> str:
-    return f"sqrt({m.group(1)})"
+    return f"{'cbrt' if (m.group(1) or '').strip() == '3' else 'sqrt'}({m.group(2)})"
+
+
+# After a letter, digit or ")", an exponent is a digit, "(", "-" or one letter: "1)**Factor**" is bold.
+_POWER = re.compile(r"(?<=[A-Za-z0-9)])\*\*(?=[0-9(-]|[A-Za-z](?![A-Za-z]|\*\*))|(?<= )\*\*(?= )")
+
+
+def _stars(line: str) -> str:
+    """`**` is a power in x**2 and x ** 2; otherwise it is a Markdown bold marker and is dropped."""
+    bold = False
+
+    # shortcut: **x**2** and x**sin(x) lose the power, and 1)**2x** gains one; pair the markers if models do it.
+    def sub(m: re.Match) -> str:
+        nonlocal bold
+        if not bold and _POWER.match(line, m.start()):
+            return "^"
+        bold = not bold
+        return ""
+
+    return re.sub(r"\*\*", sub, line)
+
+
+def _bars(line: str) -> str:
+    """|x-3| -> abs(x-3). A bar with no partner, as in an odd count or P(A|B), becomes a space."""
+    parts = line.split("|")
+    if len(parts) % 2 == 0:
+        return " ".join(parts)
+    open_ = parts[:1]  # open_[1:] is the text after each bar still waiting for its partner
+    for part in parts[1:]:
+        inner = open_[-1].strip()
+        if len(open_) > 1 and _is_whole(inner):
+            open_.pop()
+            gap = " " if open_[-1][-1:].isalpha() else ""  # ln|x| -> ln abs(x)
+            open_[-1] += f"{gap}abs({inner}){part}"
+        else:
+            open_.append(part)
+    return " ".join(open_)
+
+
+def _is_whole(expr: str) -> bool:
+    """False for text that cannot be all of what is between two bars: empty, "2-", "B)=P(B"."""
+    depth = 0
+    for ch in expr:
+        depth += (ch == "(") - (ch == ")")
+        if depth < 0:
+            return False
+    return depth == 0 and expr != "" and expr[-1] not in "+-*/^="
 
 
 def normalize(text: str) -> str:
@@ -71,9 +117,9 @@ def normalize(text: str) -> str:
     t = text.replace("\r\n", "\n").replace("\r", "\n")
     # Markdown wrappers.
     t = re.sub(r"```[a-zA-Z]*", "", t)
-    t = t.replace("**", "").replace("__", "")
+    t = t.replace("__", "")
     t = re.sub(r"^\s{0,3}#{1,6}\s*", "", t, flags=re.M)
-    t = re.sub(r"^\s*[-*]\s+", "- ", t, flags=re.M)
+    t = re.sub(r"^\s*([-*])\s+", r"\1 ", t, flags=re.M)  # "* cos(x)" may be a product: keep the sign
     # LaTeX math delimiters.
     t = t.replace("$$", "").replace("\\[", "").replace("\\]", "")
     t = t.replace("\\(", "").replace("\\)", "")
@@ -81,8 +127,7 @@ def normalize(text: str) -> str:
     # Structural LaTeX (repeat for nesting).
     for _ in range(4):
         t = re.sub(r"\\[dt]?frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}", _frac, t)
-        t = re.sub(r"\\sqrt\s*\[[^\]]*\]\s*\{([^{}]*)\}", _sqrt, t)
-        t = re.sub(r"\\sqrt\s*\{([^{}]*)\}", _sqrt, t)
+        t = re.sub(r"\\sqrt\s*(?:\[([^\]]*)\]\s*)?\{([^{}]*)\}", _sqrt, t)
         t = re.sub(r"\^\s*\{([^{}]*)\}", lambda m: "^(" + m.group(1) + ")"
                    if len(m.group(1)) > 1 else "^" + m.group(1), t)
         t = re.sub(r"_\s*\{([^{}]*)\}", lambda m: m.group(1), t)
@@ -93,13 +138,18 @@ def normalize(text: str) -> str:
         t = re.sub(re.escape(k) + guard, lambda _m, v=LATEX_WORDS[k]: v, t)
     t = re.sub(r"\\[a-zA-Z]+", "", t)       # unknown commands
     t = t.replace("\\", "")
-    # Unicode.
+    # Unicode. A run of superscripts is one exponent: 10⁻³ -> 10^(-3).
+    t = re.sub("[⁰¹²³⁴-⁹⁻]{2,}", lambda m: "^(" + unicodedata.normalize("NFKD", m.group()) + ")", t)
+    t = re.sub("(?<=[0-9])(?=[½¼¾])", " ", t)  # 1½ is 1 1/2, not 11/2
     t = "".join(UNICODE_MAP.get(ch, ch) for ch in t)
     # The TI charset has no apostrophe: write a derivative prime as d-prefix
-    # (u' -> du, f'(x) -> df(x)); the prompt already asks for d/dx notation.
-    t = re.sub(r"([A-Za-z])'+", r"d\1", t)
+    # (u' -> du, f'(x) -> df(x), y'' -> d2y); the prompt already asks for d/dx notation.
+    t = re.sub(r"([A-Za-z])('+)", lambda m: "d" + (str(len(m.group(2))) if len(m.group(2)) > 1 else "")
+               + m.group(1), t)
     t = unicodedata.normalize("NFKD", t)
     t = "".join(ch for ch in t if ord(ch) < 128)
+    # After LaTeX and Unicode, so \pi**2 and θ**2 are seen as a letter and a power.
+    t = "\n".join(_bars(_stars(line)) for line in t.split("\n"))
     # ASCII the calculator can't render.
     out = []
     for ch in t:
@@ -191,6 +241,8 @@ def normalize_plot(expr: str) -> str | None:
     Accepts x or X, implicit multiplication, and the functions the charset
     maps to TI tokens. Anything else (other variables, '=') -> None.
     """
+    if re.search(r"[0-9.] +[0-9.]", expr):  # 1 1/2 would become 11/2
+        return None
     e = expr.strip().replace(" ", "")
     e = re.sub(r"(?<![a-z])x(?![a-z])", "X", e)
     e = e.replace("**", "^")
